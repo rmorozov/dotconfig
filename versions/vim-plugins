@@ -20,12 +20,12 @@ fzf https://github.com/junegunn/fzf.git HEAD 4ed1e6e8ce1d92845c2639cd7a6c7d8246f
 vimproc.vim https://github.com/Shougo/vimproc.vim.git HEAD 945ec5d5604bfa5459f53dbb307382d861bdc55c
 vim-misc https://github.com/xolox/vim-misc.git HEAD 3e6b8fb6f03f13434543ce1f5d24f6a5d3f34f0b
 vim-session https://github.com/xolox/vim-session.git HEAD 9e9a6088f0554f6940c19889d0b2a8f39d13f2bb
-ultisnips https://github.com/SirVer/ultisnips.git HEAD 0ca6a21386021e74a91034365809dcca56ed13f0
+ultisnips https://github.com/SirVer/ultisnips.git HEAD 9340b728aac574ca2b949cd5aae8bfe11aa080f6
 vim-snippets https://github.com/honza/vim-snippets.git HEAD ededcf7581962ee616cadab360d5966f3307f11a
 c.vim https://github.com/vim-scripts/c.vim.git HEAD 69f0368c7d8dac196bd94ddfa80d98b1cedc7eb0
 split-manpage.vim https://github.com/ludwig/split-manpage.vim.git HEAD e99c7a06e2f3f86218c8849bccf4bd1ec2736422
 vim-go https://github.com/fatih/vim-go.git HEAD 47694979496d4bf2e90ce75d95f1dec3f41cbefb
 jedi-vim https://github.com/davidhalter/jedi-vim.git HEAD 4742387e33b2378c47da6661b9a57104c1c778c4
 requirements.txt.vim https://github.com/raimon49/requirements.txt.vim.git HEAD d55452136a162ac31b15876ab98c00bd1b6c312f
-coc.nvim https://github.com/neoclide/coc.nvim.git release ca719187af4244e92f632480a632a76a98691024
+coc.nvim https://github.com/neoclide/coc.nvim.git release 125ffd15c0c98074a8ff16ca0caf08926ced7ed8
 vim-trailing-whitespace https://github.com/bronson/vim-trailing-whitespace.git HEAD dc22ff46010e55d2c33edd21cdcd14f99e729b6f
