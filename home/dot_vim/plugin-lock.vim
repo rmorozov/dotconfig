@@ -22,7 +22,7 @@ call s:DotconfigPin('vim-bootstrap-updater', '55d9d5794a391cd23f9c0d76336a30aeac
 call s:DotconfigPin('vim-rhubarb', '5496d7c94581c4c9ad7430357449bb57fc59f501')
 call s:DotconfigPin('molokai', 'c67bdfcdb31415aa0ade7f8c003261700a885476')
 call s:DotconfigPin('fzf.vim', 'fe5f1fd45418c1a4d905f44a59357008058cc789')
-call s:DotconfigPin('fzf', '4ed1e6e8ce1d92845c2639cd7a6c7d8246f46238')
+call s:DotconfigPin('fzf', '75bf7e10a37a1083bad048e520b61214652773a8')
 call s:DotconfigPin('vimproc.vim', '945ec5d5604bfa5459f53dbb307382d861bdc55c')
 call s:DotconfigPin('vim-misc', '3e6b8fb6f03f13434543ce1f5d24f6a5d3f34f0b')
 call s:DotconfigPin('vim-session', '9e9a6088f0554f6940c19889d0b2a8f39d13f2bb')
@@ -33,7 +33,7 @@ call s:DotconfigPin('split-manpage.vim', 'e99c7a06e2f3f86218c8849bccf4bd1ec27364
 call s:DotconfigPin('vim-go', '47694979496d4bf2e90ce75d95f1dec3f41cbefb')
 call s:DotconfigPin('jedi-vim', '4742387e33b2378c47da6661b9a57104c1c778c4')
 call s:DotconfigPin('requirements.txt.vim', 'd55452136a162ac31b15876ab98c00bd1b6c312f')
-call s:DotconfigPin('coc.nvim', '125ffd15c0c98074a8ff16ca0caf08926ced7ed8')
+call s:DotconfigPin('coc.nvim', '5f73f170e3954705abf4b943cca3ef79965af76d')
 call s:DotconfigPin('vim-trailing-whitespace', 'dc22ff46010e55d2c33edd21cdcd14f99e729b6f')
 
 delfunction s:DotconfigPin

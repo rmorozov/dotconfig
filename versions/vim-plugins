@@ -16,7 +16,7 @@ vim-bootstrap-updater https://github.com/editor-bootstrap/vim-bootstrap-updater.
 vim-rhubarb https://github.com/tpope/vim-rhubarb.git HEAD 5496d7c94581c4c9ad7430357449bb57fc59f501
 molokai https://github.com/tomasr/molokai.git HEAD c67bdfcdb31415aa0ade7f8c003261700a885476
 fzf.vim https://github.com/junegunn/fzf.vim.git HEAD fe5f1fd45418c1a4d905f44a59357008058cc789
-fzf https://github.com/junegunn/fzf.git HEAD 4ed1e6e8ce1d92845c2639cd7a6c7d8246f46238
+fzf https://github.com/junegunn/fzf.git HEAD 75bf7e10a37a1083bad048e520b61214652773a8
 vimproc.vim https://github.com/Shougo/vimproc.vim.git HEAD 945ec5d5604bfa5459f53dbb307382d861bdc55c
 vim-misc https://github.com/xolox/vim-misc.git HEAD 3e6b8fb6f03f13434543ce1f5d24f6a5d3f34f0b
 vim-session https://github.com/xolox/vim-session.git HEAD 9e9a6088f0554f6940c19889d0b2a8f39d13f2bb
@@ -27,5 +27,5 @@ split-manpage.vim https://github.com/ludwig/split-manpage.vim.git HEAD e99c7a06e
 vim-go https://github.com/fatih/vim-go.git HEAD 47694979496d4bf2e90ce75d95f1dec3f41cbefb
 jedi-vim https://github.com/davidhalter/jedi-vim.git HEAD 4742387e33b2378c47da6661b9a57104c1c778c4
 requirements.txt.vim https://github.com/raimon49/requirements.txt.vim.git HEAD d55452136a162ac31b15876ab98c00bd1b6c312f
-coc.nvim https://github.com/neoclide/coc.nvim.git release 125ffd15c0c98074a8ff16ca0caf08926ced7ed8
+coc.nvim https://github.com/neoclide/coc.nvim.git release 5f73f170e3954705abf4b943cca3ef79965af76d
 vim-trailing-whitespace https://github.com/bronson/vim-trailing-whitespace.git HEAD dc22ff46010e55d2c33edd21cdcd14f99e729b6f
