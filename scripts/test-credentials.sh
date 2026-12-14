@@ -131,8 +131,8 @@ test -f "$root/var/lib/sss/db/cache_corp.example.ldb"
 
 bash "$repo_root/scripts/credentials.sh" clear --purge --yes > "$test_dir/clear"
 [[ -z "$(find "$root/var/lib/sss/db" "$root/var/lib/sss/mc" -type f)" ]]
-find "$root/var/lib/sss/dotconfig-backup" -name 'cache_corp.example.ldb' | grep -q .
-find "$root/var/lib/sss/dotconfig-backup" -path '*/mc/passwd' | grep -q .
+grep -q . < <(find "$root/var/lib/sss/dotconfig-backup" -name 'cache_corp.example.ldb')
+grep -q . < <(find "$root/var/lib/sss/dotconfig-backup" -path '*/mc/passwd')
 [[ "$(stat -c %a "$root/var/lib/sss/dotconfig-backup" 2>/dev/null || stat -f %Lp "$root/var/lib/sss/dotconfig-backup")" == 700 ]]
 
 bash "$repo_root/scripts/credentials.sh" status > "$test_dir/status" 2>&1
