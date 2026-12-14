@@ -77,8 +77,8 @@ case "$(uname -s)" in
         elif [[ "$MODE" == check ]]; then
             missing=()
             for package_name in "${packages[@]}"; do
-                dpkg-query -W -f='${db:Status-Abbrev}' "$package_name" 2>/dev/null |
-                    grep -q '^ii ' || missing+=("$package_name")
+                grep -q '^ii ' < <(dpkg-query -W -f='${db:Status-Abbrev}' "$package_name" 2>/dev/null) ||
+                    missing+=("$package_name")
             done
             if (("${#missing[@]}" > 0)); then
                 printf 'missing Ubuntu packages: %s\n' "${missing[*]}" >&2
