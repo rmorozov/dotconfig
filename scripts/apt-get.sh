@@ -11,7 +11,7 @@ case "${1:-}" in
 esac
 
 if command -v apt-config >/dev/null 2>&1 &&
-    apt-config dump | grep -Eiq '^Acquire::(http|https)::Proxy[[:space:]]'; then
+    grep -Eiq '^Acquire::(http|https)::Proxy[[:space:]]' < <(apt-config dump); then
     # APT already has a persistent proxy configuration; sudo need not pass the URL.
     sudo apt-get "$@"
 elif [[ -f "$HOME/.config/dotconfig/proxy.mode" ]] &&
