@@ -8,7 +8,7 @@ let g:coc_global_extensions = [
             \ 'coc-flutter@1.9.10',
             \ 'coc-go@1.3.35',
             \ 'coc-highlight@2.0.5',
-            \ 'coc-html@1.9.2',
+            \ 'coc-html@1.9.3',
             \ 'coc-json@1.9.19',
             \ 'coc-markdownlint@1.41.2',
             \ 'coc-python@1.2.13',
