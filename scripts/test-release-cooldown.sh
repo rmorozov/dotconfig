@@ -41,7 +41,15 @@ test "$(cooled_git_revision "$remote" main 0000000000000000000000000000000000000
 [[ "$side" != "$second" ]]
 DOTCONFIG_NOW="$(epoch 2026-01-03T00:00:00+00:00)"
 fails cooled_git_revision "$remote" main
-test "$(DOTCONFIG_RELEASE_COOLDOWN_DAYS=0 cooled_git_revision "$remote" main)" = "$newest"
+
+# A tip dated before its parent counts from its parent's date, so backdating does not skip the cooldown.
+backdated="$(commit 2026-01-02 backdated)"
+DOTCONFIG_NOW="$(epoch 2026-01-15T00:00:00+00:00)"
+test "$(cooled_git_revision "$remote" main)" = "$second"
+DOTCONFIG_NOW="$(epoch 2026-01-20T00:00:00+00:00)"
+test "$(cooled_git_revision "$remote" main)" = "$backdated"
+DOTCONFIG_NOW="$(epoch 2026-01-15T00:00:00+00:00)"
+test "$(DOTCONFIG_RELEASE_COOLDOWN_DAYS=0 cooled_git_revision "$remote" main)" = "$backdated"
 
 # GitHub releases: stable versions only, compared numerically; the current pin is never moved backwards.
 fake_bin="$test_root/bin"
@@ -67,14 +75,20 @@ DOTCONFIG_NOW="$(epoch 2026-01-01T00:00:00+00:00)"
 fails cooled_github_release owner/tool
 DOTCONFIG_RELEASE_COOLDOWN_DAYS=bad fails cooled_github_release owner/tool
 
-# npm: prerelease versions and the created/modified entries are ignored.
-printf '%s\n' '{"created": "2025-01-01T00:00:00.000Z", "modified": "2026-02-28T00:00:00.000Z",' \
+# npm: prerelease versions, the created/modified entries, unpublished versions (still in the time map) and versions
+# above the latest dist-tag are ignored, also as the current pin.
+printf '%s\n' '{"time": {"created": "2025-01-01T00:00:00.000Z", "modified": "2026-02-28T00:00:00.000Z",' \
     '"1.0.0": "2025-06-01T10:00:00.000Z", "1.2.0": "2026-02-20T10:00:00.000Z",' \
-    '"2.0.0-beta.1": "2026-02-01T10:00:00.000Z", "1.3.0": "2026-02-27T10:00:00.000Z"}' > "$NPM_TIMES"
+    '"1.2.5": "2026-02-21T10:00:00.000Z", "2.0.0-beta.1": "2026-02-01T10:00:00.000Z",' \
+    '"1.3.0": "2026-02-27T10:00:00.000Z", "3.0.0": "2026-01-01T10:00:00.000Z"},' \
+    '"versions": ["1.0.0", "1.2.0", "2.0.0-beta.1", "1.3.0", "3.0.0"],' \
+    '"dist-tags": {"latest": "1.3.0", "next": "3.0.0"}}' > "$NPM_TIMES"
 DOTCONFIG_NOW="$(epoch 2026-03-01T00:00:00+00:00)"
 test "$(cooled_npm_version coc-example)" = 1.2.0
 test "$(cooled_npm_version coc-example 1.0.0)" = 1.2.0
 test "$(cooled_npm_version coc-example 1.3.0)" = 1.3.0
+test "$(cooled_npm_version coc-example 1.2.5)" = 1.2.0
+test "$(cooled_npm_version coc-example 3.0.0)" = 1.2.0
 DOTCONFIG_NOW="$(epoch 2025-03-01T00:00:00+00:00)"
 fails cooled_npm_version coc-example
 

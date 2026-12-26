@@ -166,6 +166,12 @@ while IFS= read -r workflow_file; do
         exit 1
     }
 done < <(grep -l '^[[:space:]]*schedule:' .github/workflows/*.yml)
+while IFS= read -r watched_name; do
+    grep -Fxq -- "name: $watched_name" < <(grep -h '^name:' .github/workflows/*.yml) || {
+        echo "automation-health.yml watches a workflow that does not exist: $watched_name" >&2
+        exit 1
+    }
+done < <(sed -n '/^    workflows:$/,/^    types:/s/^      - //p' .github/workflows/automation-health.yml)
 
 if grep -RE 'curl[^|]*\|[[:space:]]*(sh|bash)' install.sh scripts .github/workflows; then
     echo "Refusing streamed remote script execution." >&2

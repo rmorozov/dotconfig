@@ -8,8 +8,9 @@ set -Eeuo pipefail
 label="automation-health"
 title="Automation health: $WORKFLOW_NAME is failing"
 
-open_issue="$(gh issue list --state open --label "$label" --limit 100 --json number,title \
-    --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)"
+# The title reaches the filter through the environment, so quotes in a workflow name cannot break it.
+open_issue="$(HEALTH_TITLE="$title" gh issue list --state open --label "$label" --limit 100 --json number,title \
+    --jq '.[] | select(.title == env.HEALTH_TITLE) | .number' | head -n 1)"
 
 case "$CONCLUSION" in
     failure | timed_out | startup_failure)
