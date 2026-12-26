@@ -76,6 +76,7 @@ The CoC refresh, advisory audit, and quarantine review workflows use the exact N
 The nightly advisory audit builds a temporary npm lock from the exact CoC extension versions with lifecycle scripts disabled, then runs `npm audit` at high severity. This detects published npm advisories, including affected transitive dependencies. It cannot prove that a new release is trustworthy, and it does not cover Vim Git commits or vulnerabilities managed by macOS/Ubuntu package repositories.
 
 - every pull request validates Ubuntu 26.04 and Apple Silicon macOS 26;
+- a failed scheduled run of any workflow opens one `automation-health` issue for that workflow, which gets a comment on each further failure and closes on the next successful scheduled run; cancelled runs are ignored, and the validator fails if a scheduled workflow is missing from `.github/workflows/automation-health.yml`;
 - the same target-platform validation runs every Monday even when the repository has not changed, exposing operating-system or upstream installer breakage;
 - GitHub Actions are executed from immutable full commit SHAs; validator rejects mutable tag references;
 - Dependabot checks those pinned Actions daily and groups proposed SHA updates into a reviewable pull request;
