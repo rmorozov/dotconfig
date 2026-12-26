@@ -18,7 +18,7 @@
 - `home/dot_vimrc` becomes `~/.vimrc`.
 - `home/dot_vimrc.local` and `home/dot_vimrc.local.bundles` contain personal Vim and CoC customization.
 - `home/dot_vim/coc-settings.json` becomes `~/.vim/coc-settings.json`.
-- `home/dot_config/private_dotconfig/` holds Git, tmux, SSH and Claude Code defaults that the user's own files include; see [includes](commands/includes.md). A default must never beat a value the user set, even through a different key: `pull.ff = only` is left out because it breaks a user's `pull.rebase = true`. The SSH file keeps its `private_` prefix: a group-writable one makes `ssh` refuse to run.
+- `home/dot_config/private_dotconfig/` holds Git, tmux, SSH and Claude Code defaults that the user's own files include; see [includes](commands/includes.md). A default must never beat a value the user set, even through a different key: `pull.ff = only` is left out because it breaks a user's `pull.rebase = true`, tmux `mode-keys` because it silences bindings for the other copy mode, and SSH `ConnectTimeout` because it also limits a password prompt at a jump host. The SSH file keeps its `private_` prefix: `ssh` can refuse to run when the file is group-writable.
 - `~/.zshrc.local` is loaded when present but is never committed.
 
 ## Maintaining dependency lists

@@ -1,9 +1,6 @@
 # Git defaults managed by dotconfig. Your own configuration includes this file at its top (dotconfig includes), so
 # anything you set there wins. Keep your name, email and work settings in your own file, not here.
 
-[user]
-	# Refuse to commit with an address guessed from the host name.
-	useConfigOnly = true
 [init]
 	defaultBranch = main
 [push]

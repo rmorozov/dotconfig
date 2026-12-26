@@ -83,6 +83,36 @@ printf '[fetch]\n\tprune = false\n' > "$HOME/.config/git/config"
 includes add git > /dev/null
 [[ ! -e "$HOME/.gitconfig" && "$(git_value fetch.prune)" == false ]] || fail 'git: XDG file'
 
+# An XDG file created after the include landed in ~/.gitconfig: reported, never included twice.
+new_home later
+includes add git > /dev/null
+mkdir -p "$HOME/.config/git"
+printf '[fetch]\n\tprune = false\n' > "$HOME/.config/git/config"
+includes add git > "$test_dir/output"
+grep -q '^git: already connected in ~/.gitconfig, which overrides ~/.config/git/config' "$test_dir/output" ||
+    fail 'git: XDG file created later'
+[[ "$(cat "$HOME/.config/git/config")" == $'[fetch]\n\tprune = false' ]] || fail 'git: included twice'
+
+# A conditional include does not count, a byte order mark stays first, and missing defaults are reported.
+new_home edge
+printf '\357\273\277[includeIf "gitdir:/nope/"]\n\tpath = ~/.config/dotconfig/gitconfig\n' > "$HOME/.gitconfig"
+includes add git > /dev/null
+[[ "$(git_value fetch.prune)" == true ]] || fail 'git: conditional include or byte order mark'
+rm "$HOME/.config/dotconfig/gitconfig"
+includes > "$test_dir/output"
+grep -q '^git: connected in ~/.gitconfig, but ~/.config/dotconfig/gitconfig is missing' "$test_dir/output" ||
+    fail 'missing defaults not reported'
+
+# As root in someone else's home, add would leave files their owner cannot read.
+if [[ "$(id -u)" == 0 ]]; then
+    new_home foreign
+    chown 1234 "$HOME"
+    if includes add git > /dev/null 2>&1; then
+        fail 'root changed the files of another user'
+    fi
+    [[ ! -e "$HOME/.gitconfig" ]] || fail 'root wrote into the home of another user'
+fi
+
 # A commented-out include is not an active one; a broken symlink is reported and left alone.
 new_home odd
 printf '# source-file ~/.config/dotconfig/tmux.conf\n' > "$HOME/.tmux.conf"
@@ -107,11 +137,13 @@ fi
 if command -v tmux >/dev/null 2>&1; then
     HOME="$test_dir/existing"
     socket="$test_dir/tmux.sock"
-    env -u TMUX tmux -S "$socket" -f "$HOME/.tmux.conf" new-session -d 'sleep 60'
+    env -u TMUX -u VISUAL EDITOR=nano tmux -S "$socket" -f "$HOME/.tmux.conf" new-session -d 'sleep 60'
+    copy_keys="$(tmux -S "$socket" show-options -gv mode-keys)"
     limit="$(tmux -S "$socket" show-options -gv history-limit)"
     base="$(tmux -S "$socket" show-options -gv base-index)"
     tmux -S "$socket" kill-server
     [[ "$limit" == 7 && "$base" == 1 ]] || fail "tmux: history-limit $limit, base-index $base"
+    [[ "$copy_keys" == emacs ]] || fail 'tmux: the defaults must not switch the copy mode key table'
     # Every line of the defaults must be accepted: a failing one is only visible with source-file.
     env -u TMUX tmux -S "$socket" -f /dev/null new-session -d 'sleep 60'
     tmux -S "$socket" source-file "$source_dir/tmux.conf" || fail 'tmux rejects a default'

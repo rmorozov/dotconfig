@@ -26,12 +26,32 @@ def config_home():
     return Path(value) if value.startswith("/") else Path.home() / ".config"
 
 
+def git_included(text):
+    """Whether a plain [include] section names the defaults; one under [includeIf ...] applies only sometimes."""
+    section = ""
+    for line in text.splitlines():
+        header = re.match(r"\s*\[([^\]]*)\]", line)
+        if header:
+            section, line = header.group(1).strip().lower(), line[header.end():]
+        if section == "include" and re.match(r"\s*path\s*=.*\.config/dotconfig/gitconfig\b", line, re.I):
+            return True
+    return False
+
+
 def git_file():
     if os.environ.get("GIT_CONFIG_GLOBAL"):
         return Path(os.environ["GIT_CONFIG_GLOBAL"])
     # Git reads the XDG file before ~/.gitconfig, so an include in ~/.gitconfig would override it.
+    xdg, home = config_home() / "git/config", Path.home() / ".gitconfig"
+    if os.path.lexists(xdg) and not (home.is_file() and git_included(read(home))):
+        return xdg
+    return home
+
+
+def git_overridden(path):
+    """An include in ~/.gitconfig is read after an XDG file that was created later, so it beats that file."""
     xdg = config_home() / "git/config"
-    return xdg if os.path.lexists(xdg) else Path.home() / ".gitconfig"
+    return path == Path.home() / ".gitconfig" and os.path.lexists(xdg)
 
 
 def tmux_file():
@@ -46,17 +66,21 @@ def claude_file():
     return Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "CLAUDE.md"
 
 
-# name: (user's file, include block, pattern of an active include, whether the block goes first)
+def matcher(pattern):
+    return lambda text: re.search(pattern, text, re.M | re.I) is not None
+
+
+# name: (user's file, include block, test for an active include, whether the block goes first, defaults file)
 TOOLS = {
     "git": (git_file, f"# {NOTE.format(where='below')}\n[include]\n\tpath = ~/.config/dotconfig/gitconfig\n",
-            r"^\s*path\s*=.*\.config/dotconfig/gitconfig\b", True),
+            git_included, True, "gitconfig"),
     "tmux": (tmux_file, f"# {NOTE.format(where='below')}\nsource-file -q ~/.config/dotconfig/tmux.conf\n",
-             r"^\s*source(?:-file)?\s.*\.config/dotconfig/tmux\.conf\b", True),
+             matcher(r"^\s*source(?:-file)?\s.*\.config/dotconfig/tmux\.conf\b"), True, "tmux.conf"),
     # "Match all" ends the Host block above, which would otherwise limit the include to its hosts.
     "ssh": (ssh_file, f"# {NOTE.format(where='above')}\nMatch all\n    Include ~/.config/dotconfig/ssh_config\n",
-            r"^\s*Include[\s=].*\.config/dotconfig/ssh_config\b", False),
+            matcher(r"^\s*Include[\s=].*\.config/dotconfig/ssh_config\b"), False, "ssh_config"),
     "claude": (claude_file, "@~/.config/dotconfig/claude.md\n",
-               r"^[^`]*@\S*\.config/dotconfig/claude\.md\b", True),
+               matcher(r"^[^`]*@\S*\.config/dotconfig/claude\.md\b"), True, "claude.md"),
 }
 
 
@@ -79,8 +103,17 @@ def read(path):
         return source.read()
 
 
-def connected(name, text):
-    return re.search(TOOLS[name][2], text or "", re.M | re.I) is not None
+def connected(name, path, text):
+    """How the include stands in the user's file, or None when it is not there."""
+    if not TOOLS[name][2](text or ""):
+        return None
+    defaults = Path.home() / ".config/dotconfig" / TOOLS[name][4]
+    if not defaults.is_file():
+        return f"connected in {shown(path)}, but {shown(defaults)} is missing; run: dotconfig apply"
+    if name == "git" and git_overridden(path):
+        return (f"connected in {shown(path)}, which overrides {shown(config_home() / 'git/config')}; delete the block "
+                "there and run: dotconfig includes add git")
+    return f"connected in {shown(path)}"
 
 
 def write(path, text):
@@ -103,16 +136,19 @@ def write(path, text):
 
 
 def add(name):
-    locate, block, _, first = TOOLS[name]
+    locate, block, _, first, _ = TOOLS[name]
     path = locate()
     text = read(path)
-    if connected(name, text):
-        print(f"{name}: already connected in {shown(path)}")
+    state = connected(name, path, text)
+    if state:
+        print(f"{name}: already {state}")
         return
     if not text:
         result = block
     elif first:
-        result = block + "\n" + text
+        # Git accepts a byte order mark only as the very first character.
+        mark = "\ufeff" if text.startswith("\ufeff") else ""
+        result = mark + block + "\n" + text[len(mark):]
     else:
         result = text + ("" if text.endswith("\n") else "\n") + "\n" + block
     write(path, result)
@@ -122,8 +158,9 @@ def add(name):
 def status(name):
     path = TOOLS[name][0]()
     text = read(path)
-    if connected(name, text):
-        print(f"{name}: connected in {shown(path)}")
+    state = connected(name, path, text)
+    if state:
+        print(f"{name}: {state}")
     else:
         print(f"{name}: not connected ({shown(path)}{'' if text is not None else ' does not exist'}); "
               f"run: dotconfig includes add {name}")
@@ -139,6 +176,10 @@ def main():
     arguments = parser.parse_args()
     names, action = list(TOOLS), status
     if arguments.action == "add":
+        # Replacing a file as root would hand it to root and lock its owner out.
+        if os.geteuid() == 0 and Path.home().stat().st_uid != 0:
+            print(f"{Path.home()} belongs to another user; run this as that user, without sudo", file=sys.stderr)
+            return 1
         action = add
         if "all" not in arguments.tools:
             names = [name for name in TOOLS if name in arguments.tools]
