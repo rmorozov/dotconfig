@@ -53,6 +53,7 @@ bash scripts/test-update-bootstrap-tools.sh
 bash scripts/test-mise-archive-checksum.sh
 bash scripts/test-chezmoi-archive-checksum.sh
 bash scripts/test-open-refresh-pr.sh
+bash scripts/test-report-automation-health.sh
 bash scripts/test-report.sh
 python3 scripts/test-compare-reports.py
 bash scripts/test-update-oh-my-zsh.sh
@@ -154,6 +155,16 @@ awk '
         exit invalid
     }
 ' versions/bootstrap-tools
+
+# Every scheduled workflow must be watched by the automation health workflow, or its failures go unseen.
+while IFS= read -r workflow_file; do
+    [[ "$workflow_file" == .github/workflows/automation-health.yml ]] && continue
+    workflow_name="$(sed -n 's/^name:[[:space:]]*//p' "$workflow_file" | head -n 1)"
+    grep -Fxq -- "      - $workflow_name" .github/workflows/automation-health.yml || {
+        echo "Scheduled workflow is not watched by automation-health.yml: $workflow_name" >&2
+        exit 1
+    }
+done < <(grep -l '^[[:space:]]*schedule:' .github/workflows/*.yml)
 
 if grep -RE 'curl[^|]*\|[[:space:]]*(sh|bash)' install.sh scripts .github/workflows; then
     echo "Refusing streamed remote script execution." >&2

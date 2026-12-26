@@ -1,0 +1,39 @@
+name: Automation health
+
+# Scheduled workflows fail without anyone watching: open one issue per failing workflow and close it on recovery.
+on:
+  workflow_run:
+    workflows:
+      - Audit dependency advisories
+      - Reconsider quarantined CoC extensions
+      - Refresh bootstrap tools
+      - Refresh CoC extensions
+      - Refresh Oh My Zsh
+      - Refresh runtime versions
+      - Refresh vim-plug
+      - Refresh Vim plugins
+      - Validate configuration
+    types: [completed]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: automation-health-${{ github.event.workflow_run.name }}
+  cancel-in-progress: false
+
+jobs:
+  report:
+    if: github.event.workflow_run.event == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v5.0.0
+
+      - name: Open, update or close the health issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORKFLOW_NAME: ${{ github.event.workflow_run.name }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: bash scripts/report-automation-health.sh
