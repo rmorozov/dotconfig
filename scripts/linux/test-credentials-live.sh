@@ -4,7 +4,7 @@
 # metadata, directories and sandbox draw no permission or capability warnings. No domain login is tested here.
 set -Eeuo pipefail
 
-repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 [[ "${DOTCONFIG_CREDS_LIVE_TEST:-}" == 1 ]] || {
     echo 'Refusing to reconfigure SSSD: set DOTCONFIG_CREDS_LIVE_TEST=1 on a disposable machine.' >&2
     exit 2
@@ -38,7 +38,7 @@ sudo systemctl is-active sssd
 echo '--- Package revisions'
 dpkg-query -W -f '${Package} ${Version}\n' sssd-common sssd-krb5-common libpam-sss libkrb5-3 | sort
 echo '--- dotconfig creds status'
-bash "$repo_root/scripts/credentials.sh" status | tee "$out"
+bash "$repo_root/scripts/linux/credentials.sh" status | tee "$out"
 
 fail() { echo "Live check failed: $1" >&2; exit 1; }
 grep -q 'service user: sssd (from systemctl show sssd.service)' "$out" || fail 'service identity not taken from systemd'
@@ -53,7 +53,7 @@ if grep -En "$false_positive" "$out"; then
 fi
 
 echo '--- dotconfig creds check-logs'
-bash "$repo_root/scripts/credentials.sh" check-logs --days 1 | tee "$out"
+bash "$repo_root/scripts/linux/credentials.sh" check-logs --days 1 | tee "$out"
 if grep -En "$false_positive|SSSD configuration is invalid" "$out"; then
     fail 'check-logs reported the packaged layout as a problem'
 fi

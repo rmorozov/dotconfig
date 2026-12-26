@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-checker="$repo_root/scripts/machine-status.py"
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
+checker="$repo_root/scripts/linux/machine-status.py"
 
 usage() {
     cat <<'EOF_USAGE'

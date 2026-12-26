@@ -5,7 +5,7 @@
 # journal and auth lines are written with logger and /dev/kmsg, so only their parsing is checked, not their source.
 set -Eeuo pipefail
 
-repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 [[ "${DOTCONFIG_MACHINE_LIVE_TEST:-}" == 1 ]] || {
     echo 'Refusing to seed failures: set DOTCONFIG_MACHINE_LIVE_TEST=1 on a disposable machine.' >&2
     exit 2
@@ -78,8 +78,8 @@ sudo systemd-run --user -M "$user@" --unit=dotconfig-live-user-fail \
     sh -c 'echo "user failure: cannot reach sync server" >&2; sleep 1; exit 4'
 sleep 2
 
-report bash "$repo_root/scripts/machine.sh" status
-report bash "$repo_root/scripts/machine.sh" status --sudo --examples 2
+report bash "$repo_root/scripts/linux/machine.sh" status
+report bash "$repo_root/scripts/linux/machine.sh" status --sudo --examples 2
 
 check '^ok: Ubuntu 26.04'
 # A fresh runner may still be starting, so either state is accepted.
@@ -104,11 +104,11 @@ if grep -q '^not checked: .*needs root' "$out"; then
     exit 1
 fi
 # As if the account itself had run --sudo: its user manager and its own user-unit journal records are inspected.
-report sudo env SUDO_USER="$user" SUDO_UID="$uid" bash "$repo_root/scripts/machine.sh" status --sudo
+report sudo env SUDO_USER="$user" SUDO_UID="$uid" bash "$repo_root/scripts/linux/machine.sh" status --sudo
 check '^warning: dotconfig-live-user-fail.service failed .*: its main process exited with an error, exited 4'
 check '    log: user failure: cannot reach sync server'
 # Another account by name, plus a real endpoint taken step by step through DNS, TCP and TLS.
-report bash "$repo_root/scripts/machine.sh" status --sudo --user "$user" --probe github.com
+report bash "$repo_root/scripts/linux/machine.sh" status --sudo --user "$user" --probe github.com
 check "^Account and session ($user):"
 check "^info: uid $uid, home "
 check '^ok: probe github.com:443 (.*): TLS verified'

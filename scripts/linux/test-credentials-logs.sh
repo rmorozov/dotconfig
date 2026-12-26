@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 test_dir="$(mktemp -d)"
 trap 'rm -rf "$test_dir"' EXIT
 export DOTCONFIG_CREDS_TEST_ROOT="$test_dir/root"
@@ -92,7 +92,7 @@ refute() {
     if grep -q -- "$1" "$test_dir/out"; then cat "$test_dir/out" >&2; echo "Unexpected: $1" >&2; exit 1; fi
 }
 
-bash "$repo_root/scripts/credentials.sh" check-logs > "$test_dir/out" 2>&1
+bash "$repo_root/scripts/linux/credentials.sh" check-logs > "$test_dir/out" 2>&1
 check '^warning: Domain login failed: SSSD could not check the password (2 times'
 check '^warning: SSSD had no cached password for an offline login (once'
 check 'e.g. .* gdm-password\]: pam_sss(gdm-password:auth): received for user alice@corp.example: 9'
@@ -112,7 +112,7 @@ refute 'untimed continuation'
 printf 'cache_credentials = True\n' >> "$root/etc/sssd/sssd.conf"
 printf 'auth sufficient pam_krb5.so minimum_uid=1000\n' | cat - "$root/etc/pam.d/common-auth" > "$test_dir/pam"
 cp "$test_dir/pam" "$root/etc/pam.d/common-auth"
-bash "$repo_root/scripts/credentials.sh" check-logs --examples 2 > "$test_dir/out" 2>&1
+bash "$repo_root/scripts/linux/credentials.sh" check-logs --examples 2 > "$test_dir/out" 2>&1
 check '^warning: cause: in gdm-password, pam_krb5 succeeds before pam_sss and skips it'
 refute 'cause: cache_credentials'
 [[ "$(grep -c 'e.g. .*received for user' "$test_dir/out")" == 2 ]] || { cat "$test_dir/out" >&2; exit 1; }
@@ -127,7 +127,7 @@ printf '{"__CURSOR":"h2","__REALTIME_TIMESTAMP":"%s","SYSLOG_IDENTIFIER":"gdm-pa
     "$now_us" >> "$journal/auth"
 : > "$journal/sssd"
 : > "$journal/vpn"
-bash "$repo_root/scripts/credentials.sh" check-logs --days 1 > "$test_dir/out" 2>&1
+bash "$repo_root/scripts/linux/credentials.sh" check-logs --days 1 > "$test_dir/out" 2>&1
 refute '^warning'
 check '^ok: offline login from cached credentials worked 1 time'
 check '^info: SSSD logged nothing in this window'
@@ -162,7 +162,7 @@ python3 "$test_dir/journal.py" "$journal" -180,-177 \
     'vpn|-179|nm-openconnect-service|Connected as 10.8.0.5, using SSL' \
     'sssd|-175|sssd_be|Failed to resolve server dc1.corp.example: Timeout' \
     "auth|-175|gdm-password]|$unavailable"
-bash "$repo_root/scripts/credentials.sh" check-logs > "$test_dir/out" 2>&1
+bash "$repo_root/scripts/linux/credentials.sh" check-logs > "$test_dir/out" 2>&1
 check '^warning: Domain login failed: SSSD could not check the password (once'
 check '^info: 1 failed offline login: alice@corp.example via gdm-password, which no setting above explains. No online login through pam_sss is logged in this window, though a password cached earlier may still exist'
 refute 'after the VPN connected'
@@ -172,7 +172,7 @@ refute 'nothing to cache'
 
 # An online machine with an unknown user and a PAM result 9 does not implicate the cache.
 python3 "$test_dir/journal.py" "$journal" -60 "auth|-59|gdm-password]|$unknown" "auth|-58|gdm-password]|$unavailable"
-bash "$repo_root/scripts/credentials.sh" check-logs > "$test_dir/out" 2>&1
+bash "$repo_root/scripts/linux/credentials.sh" check-logs > "$test_dir/out" 2>&1
 check '^warning: SSSD did not know the user at login'
 check '^info: pam_sss returned PAM result 9 1 time(s) with no sign that SSSD was offline'
 refute 'boot(s) with a VPN connection'
@@ -193,14 +193,14 @@ with open(sys.argv[1], "w") as handle:
     handle.write(line.format(f"{inside:%Y-%m-%dT%H:%M:%S}.000123-05:00", "inside"))
 print(inside.astimezone(utc).strftime("%Y-%m-%d %H:%M:%S"))
 EOF
-TZ=UTC bash "$repo_root/scripts/credentials.sh" check-logs --days 1 > "$test_dir/out" 2>&1
+TZ=UTC bash "$repo_root/scripts/linux/credentials.sh" check-logs --days 1 > "$test_dir/out" 2>&1
 check '/var/log/auth.log: 1 lines'
 check "e.g. $(cat "$test_dir/inside") gdm-password\\]: pam_sss(gdm-password:auth): received for user inside@"
 refute 'outside@corp.example'
 rm "$root/var/log/auth.log"
 
 # Examples hide the whole remainder of a sensitive assignment, quoted or not.
-python3 - "$repo_root/scripts/credentials-logs.py" <<'EOF'
+python3 - "$repo_root/scripts/linux/credentials-logs.py" <<'EOF'
 import datetime, importlib.util, sys
 spec = importlib.util.spec_from_file_location("credentials_logs", sys.argv[1])
 logs = importlib.util.module_from_spec(spec)
@@ -237,7 +237,7 @@ python3 "$test_dir/journal.py" "$journal" -60 \
     "sssd|-41|$(offline corp.example)" "auth|-40|sshd|$(failed sshd alice@corp.example)" \
     "sssd|-31|$(offline corp.example)" "auth|-30|gdm-password]|$(failed gdm-password alice@corp.example)" \
     "sssd|-21|sssd_be|Going offline" "auth|-20|su|$(failed su carol)"
-bash "$repo_root/scripts/credentials.sh" check-logs > "$test_dir/out" 2>&1
+bash "$repo_root/scripts/linux/credentials.sh" check-logs > "$test_dir/out" 2>&1
 check '^warning: cause: cache_credentials is off for lab.example, .*(1 failed offline login: bob@lab.example via gdm-password)'
 check '^warning: cause: in sshd, pam_krb5 succeeds before pam_sss and skips it, .*(1 failed offline login: alice@corp.example via sshd)'
 check '^possible cause: 1 failed offline login: carol via su. The domain and PAM stack of these logins cannot be determined, so the configuration to blame is a hypothesis: cache_credentials is off for lab.example; pam_krb5 skips pam_sss in sshd'
@@ -253,7 +253,7 @@ python3 "$test_dir/journal.py" "$journal" -60 \
     "auth|-40|sshd|$(failed sshd bob@lab.example)" \
     "auth|-39|gdm-password]|$(failed gdm-password alice@corp.example)" \
     "sssd|-39|sssd_be|[be[lab.example]] [sysdb_cache_auth] (0x0400): Cached credentials not available."
-bash "$repo_root/scripts/credentials.sh" check-logs > "$test_dir/out" 2>&1
+bash "$repo_root/scripts/linux/credentials.sh" check-logs > "$test_dir/out" 2>&1
 check '^info: pam_sss returned PAM result 9 1 time(s) with no sign that SSSD was offline for that user.s domain (bob@lab.example)'
 check '^warning: cause: cache_credentials is off for lab.example, .*(1 failed offline login: an unnamed user)'
 check '^info: 1 failed offline login: alice@corp.example via gdm-password, which no setting above explains'
@@ -263,7 +263,7 @@ rm "$root/etc/pam.d/sshd"
 
 # Large SSSD logs stream: only lines a rule matches are kept, the keyword prefilter covers every rule, and casefolded
 # patterns keep their escapes.
-python3 - "$repo_root/scripts/credentials-logs.py" "$test_dir/scale" <<'EOF'
+python3 - "$repo_root/scripts/linux/credentials-logs.py" "$test_dir/scale" <<'EOF'
 import datetime, importlib.util, re, sys
 from pathlib import Path
 spec = importlib.util.spec_from_file_location("credentials_logs", sys.argv[1])
@@ -379,13 +379,13 @@ EOF
 # Without journal persistence or SSSD log files, the report says what it could not see.
 rmdir "$root/var/log/journal"
 rmdir "$root/var/log/sssd"
-bash "$repo_root/scripts/credentials.sh" check-logs > "$test_dir/out" 2>&1
+bash "$repo_root/scripts/linux/credentials.sh" check-logs > "$test_dir/out" 2>&1
 check 'journal is not kept across reboots'
 check 'no /var/log/sssd logs'
 
 for bad in '--days' '--days 0' '--days x' '--bogus'; do
     # shellcheck disable=SC2086 # Each case is a separate argument list.
-    if bash "$repo_root/scripts/credentials.sh" check-logs $bad > /dev/null 2>&1; then
+    if bash "$repo_root/scripts/linux/credentials.sh" check-logs $bad > /dev/null 2>&1; then
         echo "check-logs accepted: $bad" >&2
         exit 1
     fi

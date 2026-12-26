@@ -184,7 +184,7 @@ jobs:
           DOTCONFIG_CREDS_LIVE_TEST: "1"
         run: |
           sudo apt-get update
-          bash scripts/test-credentials-live.sh
+          bash scripts/linux/test-credentials-live.sh
 
   machine-live:
     # dotconfig machine status on a real Ubuntu 26.04 runner after seeding a failed unit, a bad unit file, journal
@@ -205,4 +205,4 @@ jobs:
       - name: Check dotconfig machine status against the runner
         env:
           DOTCONFIG_MACHINE_LIVE_TEST: "1"
-        run: bash scripts/test-machine-status-live.sh
+        run: bash scripts/linux/test-machine-status-live.sh

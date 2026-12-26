@@ -1274,7 +1274,7 @@ CHEZMOI_PREFIXES = ("private_", "readonly_", "empty_", "executable_", "symlink_"
 
 def managed_targets():
     """Home-relative paths of the files this repository manages, from chezmoi source names."""
-    repo = Path(__file__).resolve().parents[1]
+    repo = Path(__file__).resolve().parents[2]
     source = repo / ((repo / ".chezmoiroot").read_text().strip() if (repo / ".chezmoiroot").exists() else "")
     targets = []
     for path in sorted(source.rglob("*")):

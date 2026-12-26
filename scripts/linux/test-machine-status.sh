@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 test_dir="$(mktemp -d)"
 trap 'rm -rf "$test_dir"' EXIT
 export DOTCONFIG_MACHINE_TEST_ROOT="$test_dir/root"
@@ -692,7 +692,7 @@ next_steps() {
 }
 run_status() {
     status=0
-    bash "$repo_root/scripts/machine.sh" status "$@" > "$test_dir/out" 2>&1 || status=$?
+    bash "$repo_root/scripts/linux/machine.sh" status "$@" > "$test_dir/out" 2>&1 || status=$?
     next_steps
 }
 
@@ -1076,7 +1076,7 @@ cp "$test_dir/timedatectl" "$stubs/timedatectl"
 
 # The verdict keeps problems, failed diagnostics, and expected limits apart.
 verdict() {
-    python3 - "$repo_root/scripts/machine-status.py" "$1" <<'PYEOF'
+    python3 - "$repo_root/scripts/linux/machine-status.py" "$1" <<'PYEOF'
 import importlib.util, json, sys
 spec = importlib.util.spec_from_file_location("machine_status", sys.argv[1])
 module = importlib.util.module_from_spec(spec)
@@ -1104,7 +1104,7 @@ import importlib.util, os, sys
 from pathlib import Path
 
 root, repo, uid, port = Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
-spec = importlib.util.spec_from_file_location("machine_status", repo / "scripts/machine-status.py")
+spec = importlib.util.spec_from_file_location("machine_status", repo / "scripts/linux/machine-status.py")
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 home = root / "home/carol-home"
@@ -1279,7 +1279,7 @@ check '^warning: probe nonexistent.invalid:443 (the dotconfig proxy setting, whi
 python3 - "$repo_root" "$root" <<'EOF'
 import contextlib, importlib.util, io, socket, sys, threading
 from pathlib import Path
-spec = importlib.util.spec_from_file_location("machine_status", Path(sys.argv[1]) / "scripts/machine-status.py")
+spec = importlib.util.spec_from_file_location("machine_status", Path(sys.argv[1]) / "scripts/linux/machine-status.py")
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 server = socket.socket()
@@ -1305,7 +1305,7 @@ EOF
 # Arguments are validated before anything runs.
 for bad in "--boot 1" "--boot x" "--examples 0" "--bogus" "--user" "--user a;b" "--probe" "--probe http://x"; do
     # shellcheck disable=SC2086 # Each case is a word list.
-    if bash "$repo_root/scripts/machine.sh" status $bad > "$test_dir/out" 2>&1; then
+    if bash "$repo_root/scripts/linux/machine.sh" status $bad > "$test_dir/out" 2>&1; then
         echo "accepted: $bad" >&2
         exit 1
     fi
@@ -1315,7 +1315,7 @@ done
 # The command that reads another account's settings on a real machine (root /): through runuser, in an environment
 # made only of the account's own values, whatever the caller exported.
 XDG_CONFIG_HOME=/caller/config DCONF_PROFILE=caller DBUS_SESSION_BUS_ADDRESS=unix:path=/caller/bus \
-    python3 - "$repo_root/scripts/machine-status.py" <<'EOF'
+    python3 - "$repo_root/scripts/linux/machine-status.py" <<'EOF'
 import importlib.util, sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -1340,7 +1340,7 @@ assert module.as_account(machine, ["true"], {}) is None
 EOF
 
 # Reporting decisions, called directly: restart recovery, proxy credentials, delegated findings.
-python3 - "$repo_root/scripts/machine-status.py" "$root" <<'EOF'
+python3 - "$repo_root/scripts/linux/machine-status.py" "$root" <<'EOF'
 import contextlib, importlib.util, io, sys, time
 from pathlib import Path
 from types import SimpleNamespace

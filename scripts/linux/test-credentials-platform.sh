@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 umask 022
 
-repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 test_dir="$(mktemp -d)"
 trap 'chmod -R u+rwx "$test_dir"; rm -rf "$test_dir"' EXIT
 export DOTCONFIG_CREDS_TEST_ROOT="$test_dir/root"
@@ -97,10 +97,10 @@ refute() {
     if grep -q -- "$1" "$test_dir/out"; then cat "$test_dir/out" >&2; echo "Unexpected: $1" >&2; exit 1; fi
 }
 status() {
-    bash "$repo_root/scripts/credentials.sh" status > "$test_dir/out" 2>&1
+    bash "$repo_root/scripts/linux/credentials.sh" status > "$test_dir/out" 2>&1
 }
 logs() {
-    bash "$repo_root/scripts/credentials.sh" check-logs > "$test_dir/out" 2>&1
+    bash "$repo_root/scripts/linux/credentials.sh" check-logs > "$test_dir/out" 2>&1
 }
 section() {
     # Print one status section, from its title to the next title.
@@ -108,7 +108,7 @@ section() {
 }
 
 # Pure helpers: Debian version order, capability blobs, and keytab parsing.
-python3 - "$repo_root/scripts/credentials-platform.py" <<'EOF'
+python3 - "$repo_root/scripts/linux/credentials-platform.py" <<'EOF'
 import importlib.util, struct, sys
 spec = importlib.util.spec_from_file_location("credentials_platform", sys.argv[1])
 platform = importlib.util.module_from_spec(spec)
@@ -214,7 +214,7 @@ refute "sandbox makes"
 rm "$root/etc/systemd/system/sssd.service.d/sandbox.conf"
 
 # On a live system these come from systemctl show; a failed call is reported and the unit files are read.
-python3 - "$repo_root/scripts/credentials-platform.py" "$root" "$stubs" <<'EOF'
+python3 - "$repo_root/scripts/linux/credentials-platform.py" "$root" "$stubs" <<'EOF'
 import importlib.util, os, sys
 from pathlib import Path
 spec = importlib.util.spec_from_file_location("credentials_platform", sys.argv[1])

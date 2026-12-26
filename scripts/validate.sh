@@ -19,7 +19,7 @@ while IFS= read -r action_line; do
     }
 done < <(grep -RhE 'uses:[[:space:]]+[^[:space:]]+@' .github/workflows)
 
-shell_scripts=(install.sh packages/install.sh scripts/*.sh)
+shell_scripts=(install.sh packages/install.sh scripts/*.sh scripts/linux/*.sh)
 shellcheck "${shell_scripts[@]}"
 for script in "${shell_scripts[@]}"; do
     bash -n "$script"
@@ -37,11 +37,11 @@ bash scripts/test-first-run-bootstrap.sh
 bash scripts/test-install-for-user.sh
 bash scripts/test-proxy.sh
 bash scripts/test-proxy-secrets.sh
-bash scripts/test-credentials.sh
-bash scripts/test-credentials-logs.sh
-bash scripts/test-credentials-config.sh
-bash scripts/test-credentials-platform.sh
-bash scripts/test-machine-status.sh
+bash scripts/linux/test-credentials.sh
+bash scripts/linux/test-credentials-logs.sh
+bash scripts/linux/test-credentials-config.sh
+bash scripts/linux/test-credentials-platform.sh
+bash scripts/linux/test-machine-status.sh
 bash scripts/test-runtime-versions.sh
 bash scripts/test-node-version.sh
 bash scripts/test-dotconfig-review.sh

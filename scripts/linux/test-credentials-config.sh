@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 umask 022
 
-repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 test_dir="$(mktemp -d)"
 trap 'chmod -R u+rwx "$test_dir"; rm -rf "$test_dir"' EXIT
 export DOTCONFIG_CREDS_TEST_ROOT="$test_dir/root"
@@ -71,10 +71,10 @@ refute() {
     if grep -q -- "$1" "$test_dir/out"; then cat "$test_dir/out" >&2; echo "Unexpected: $1" >&2; exit 1; fi
 }
 status() {
-    bash "$repo_root/scripts/credentials.sh" status > "$test_dir/out" 2>&1
+    bash "$repo_root/scripts/linux/credentials.sh" status > "$test_dir/out" 2>&1
 }
 logs() {
-    bash "$repo_root/scripts/credentials.sh" check-logs > "$test_dir/out" 2>&1
+    bash "$repo_root/scripts/linux/credentials.sh" check-logs > "$test_dir/out" 2>&1
 }
 
 # Ubuntu 26.04's root:sssd 0640 is valid, and the snippet turns cache_credentials on.
@@ -202,7 +202,7 @@ else
 fi
 # The evaluation itself, without a filesystem: owner, named user under the mask, group class, other, and an ACL
 # that cannot be read.
-python3 - "$repo_root/scripts/credentials-inspect.py" <<'PY'
+python3 - "$repo_root/scripts/linux/credentials-inspect.py" <<'PY'
 import errno, importlib.util, os, sys
 from types import SimpleNamespace
 spec = importlib.util.spec_from_file_location("credentials_inspect", sys.argv[1])
@@ -251,7 +251,7 @@ rm -r "$dropin"
 
 # On a live system the credentials come from systemctl show; when it fails, the failure is kept and the unit
 # files are read instead.
-python3 - "$repo_root/scripts/credentials-inspect.py" "$root" "$stubs" "$((me + 1))" <<'PY'
+python3 - "$repo_root/scripts/linux/credentials-inspect.py" "$root" "$stubs" "$((me + 1))" <<'PY'
 import importlib.util, os, sys
 from pathlib import Path
 spec = importlib.util.spec_from_file_location("credentials_inspect", sys.argv[1])
