@@ -145,9 +145,11 @@ if command -v tmux >/dev/null 2>&1; then
     [[ "$limit" == 7 && "$base" == 1 ]] || fail "tmux: history-limit $limit, base-index $base"
     [[ "$copy_keys" == emacs ]] || fail 'tmux: the defaults must not switch the copy mode key table'
     # Every line of the defaults must be accepted: a failing one is only visible with source-file.
-    env -u TMUX tmux -S "$socket" -f /dev/null new-session -d 'sleep 60'
-    tmux -S "$socket" source-file "$source_dir/tmux.conf" || fail 'tmux rejects a default'
-    tmux -S "$socket" kill-server
+    # A second socket, because the first server can still be shutting down.
+    second_socket="$test_dir/tmux-defaults.sock"
+    env -u TMUX tmux -S "$second_socket" -f /dev/null new-session -d 'sleep 60'
+    tmux -S "$second_socket" source-file "$source_dir/tmux.conf" || fail 'tmux rejects a default'
+    tmux -S "$second_socket" kill-server
 fi
 
 echo 'Includes tests passed'
