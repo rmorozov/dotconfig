@@ -22,7 +22,7 @@
 
 ## Maintaining dependency lists
 
-Files under `versions/` are authoritative; generated Vim files say so in their first line and should not be edited directly. CI regenerates them and fails when a manifest change was not propagated. It also compares every Git-backed `Plug` declaration in the snapshot and local bundles with `versions/vim-plugins`; a Vim Bootstrap refresh that adds or removes a plugin needs a matching manifest update before merge.
+Files under `versions/` are authoritative; generated Vim files say so in their first line and should not be edited directly. CI regenerates them and fails when a manifest change was not propagated. It also compares every Git-backed `Plug` declaration in `home/dot_vimrc` and the local bundles with `versions/vim-plugins`; adding or removing a plugin there needs a matching manifest update (use `scripts/add-vim-plugin.sh`).
 
 Use the helpers for additions:
 
@@ -52,7 +52,7 @@ GitHub Actions additionally runs:
 
 - ShellCheck and Bash/Zsh syntax checks;
 - package-manifest script validation;
-- structural checks for the Vim Bootstrap snapshot;
+- structural checks for the Vim configuration;
 - installation and executable version checks for every committed mise runtime pin in an isolated home on both platforms;
 - a real chezmoi apply into an isolated temporary home;
 - ShellCheck of the rendered `dotconfig` command;
@@ -84,11 +84,11 @@ The nightly advisory audit builds a temporary npm lock from the exact CoC extens
 - the Oh My Zsh refresh workflow proposes a new exact upstream revision each night;
 - the Vim plugin and CoC extension workflows propose exact reviewed editor dependency updates.
 
-Vim Bootstrap and Vim plugin revisions remain on separate nightly refresh workflows: the first updates configuration, while the second updates executable plugin code. None of these workflows upgrade packages or plugins on personal machines; those changes remain explicit through `dotconfig packages` and normal configuration review.
+None of these workflows upgrade packages or plugins on personal machines; those changes remain explicit through `dotconfig packages` and normal configuration review.
 
 ## Auto-merge of refresh pull requests
 
-The nightly refresh workflows (bootstrap tools, runtimes, Oh My Zsh, vim-plug, Vim plugins, CoC extensions, Vim Bootstrap) enable GitHub auto-merge on their pull request when both of these hold:
+The nightly refresh workflows (bootstrap tools, runtimes, Oh My Zsh, vim-plug, Vim plugins, CoC extensions) enable GitHub auto-merge on their pull request when both of these hold:
 
 - the repository variable `DOTCONFIG_AUTO_MERGE_REFRESH` is `true`;
 - an active ruleset on `master` requires at least `ubuntu-26.04 / work` and `macos-26 / personal`. `scripts/open-refresh-pr.sh` reads the branch rules and leaves auto-merge off otherwise, or when it cannot read them, because without required checks a pull request could merge before validation runs. Auto-merge is tied to the commit that run pushed.

@@ -1,4 +1,4 @@
-" vim-bootstrap snapshot; refreshed by .github/workflows/refresh-vim-bootstrap.yml
+" dotconfig vimrc: generated once by vim-bootstrap (c, python, go; molokai) and maintained here by hand.
 
 "*****************************************************************************
 "" Vim-Plug core
@@ -47,7 +47,6 @@ Plug 'Raimondi/delimitMate'
 Plug 'majutsushi/tagbar'
 Plug 'dense-analysis/ale'
 Plug 'Yggdroot/indentLine'
-Plug 'editor-bootstrap/vim-bootstrap-updater'
 Plug 'tpope/vim-rhubarb' " required by fugitive to :GBrowse
 Plug 'tomasr/molokai'
 

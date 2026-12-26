@@ -57,7 +57,6 @@ bash scripts/test-report.sh
 python3 scripts/test-compare-reports.py
 bash scripts/test-update-oh-my-zsh.sh
 bash scripts/test-zsh-completions.sh
-bash scripts/test-refresh-vim-bootstrap.sh
 bash scripts/test-update-vim-plug.sh
 
 for script in home/dot_config/zsh/*.zsh; do
@@ -80,7 +79,7 @@ test "$(git hash-object home/dot_vim/autoload/plug.vim)" = "$vim_plug_blob"
 grep -Fq "https://raw.githubusercontent.com/junegunn/vim-plug/$vim_plug_revision/plug.vim" home/dot_vimrc
 
 test -s home/dot_vimrc
-grep -q 'vim-bootstrap snapshot' home/dot_vimrc
+grep -q '^" dotconfig vimrc:' home/dot_vimrc
 grep -q 'call plug#begin' home/dot_vimrc
 grep -q 'source ~/.vim/plugin-lock.vim' home/dot_vimrc
 grep -q 'call plug#end' home/dot_vimrc

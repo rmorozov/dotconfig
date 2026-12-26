@@ -12,7 +12,6 @@ delimitMate https://github.com/Raimondi/delimitMate.git HEAD becbd2d353a23661718
 tagbar https://github.com/preservim/tagbar.git HEAD 07cb8247487208124978daff8e13624667635457
 ale https://github.com/dense-analysis/ale.git HEAD 668b93087e03b6dcaacde41dc7dde48f3f66d4a7
 indentLine https://github.com/Yggdroot/indentLine.git HEAD b96a75985736da969ac38b72a7716a8c57bdde98
-vim-bootstrap-updater https://github.com/editor-bootstrap/vim-bootstrap-updater.git HEAD 55d9d5794a391cd23f9c0d76336a30aeac0e9c70
 vim-rhubarb https://github.com/tpope/vim-rhubarb.git HEAD 5496d7c94581c4c9ad7430357449bb57fc59f501
 molokai https://github.com/tomasr/molokai.git HEAD c67bdfcdb31415aa0ade7f8c003261700a885476
 fzf.vim https://github.com/junegunn/fzf.vim.git HEAD fe5f1fd45418c1a4d905f44a59357008058cc789
