@@ -10,16 +10,12 @@ Run `dotconfig vim` to converge a machine. The installer, `dotconfig vim`, and `
 
 ## CoC extension versions
 
-Configured CoC extensions are installed as exact npm versions generated from `versions/coc-extensions`. They converge through the existing `dotconfig vim` command. The **Refresh CoC extensions** workflow proposes version bumps nightly without changing `coc.nvim` or the Vim Bootstrap snapshot.
+Configured CoC extensions are installed as exact npm versions generated from `versions/coc-extensions`. They converge through the existing `dotconfig vim` command. The **Refresh CoC extensions** workflow proposes version bumps nightly without changing `coc.nvim` or `home/dot_vimrc`.
 
 Extensions removed because of unresolved advisories remain recorded in `versions/coc-extensions-disabled`, together with the advisory that caused quarantine. The **Reconsider quarantined CoC extensions** workflow audits each package's latest release nightly with lifecycle scripts disabled. Vulnerable packages remain quiet and disabled; when a package resolves without high-severity npm advisories, automation removes it from quarantine and opens a reviewable PR restoring the same exact version it audited.
 
-## Vim Bootstrap snapshot
+## The vimrc
 
-The **Refresh Vim Bootstrap** GitHub Actions workflow runs nightly and can also be started manually. It regenerates `home/dot_vimrc`, normalizes the generated timestamp, validates the snapshot, and opens or updates a pull request only when substantive content changed.
-
-Edit `versions/vim-bootstrap-profile` to add or remove `language` and `plugin` rows; keep the single `editor vim` row. The nightly workflow reads this profile and proposes the resulting Vim snapshot for review. Run `bash scripts/refresh-vim-bootstrap.sh` to generate it locally after editing the profile.
-
-The generated base is therefore reproducible on every machine while upstream improvements still arrive for review.
+`home/dot_vimrc` was generated once by [vim-bootstrap](https://github.com/editor-bootstrap/vim-bootstrap) for C, Python and Go with the molokai theme, and is now maintained in this repository like any other dotfile. It is no longer regenerated from the website: edit it directly, keep personal additions in `home/dot_vimrc.local` and `home/dot_vimrc.local.bundles`, and add plugins with `scripts/add-vim-plugin.sh` so the pins stay in step.
 
 [Back to the README](../../README.md)
