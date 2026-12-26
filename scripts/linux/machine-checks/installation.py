@@ -156,7 +156,7 @@ def completions(machine, home):
     omz = home / ".oh-my-zsh"
     if not omz.is_dir():
         return
-    script = Path(__file__).with_name("check-zsh-completions.sh")
+    script = Path(__file__).resolve().parents[1] / "check-zsh-completions.sh"
     command = ["bash", str(script), str(omz)]
     if machine.privileged and machine.uid != 0 and machine.root == Path("/"):
         command = ["runuser", "-u", machine.user, "--", "env", f"HOME={machine.target['home']}"] + command

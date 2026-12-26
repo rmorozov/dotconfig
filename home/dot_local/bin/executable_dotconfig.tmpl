@@ -38,6 +38,7 @@ Commands:
   shell     Install the pinned Oh My Zsh revision.
   vim        Install the pinned Vim plugins and CoC extensions.
   private   Create or edit the active role's private shell file.
+  includes  Connect the managed Git, tmux, SSH and Claude Code defaults to your own files.
   proxy     Enable, disable, or inspect the machine-local network proxy.
   creds     Inspect or clear SSSD and Kerberos login caches, or check their logs, on Linux.
   machine   Report Ubuntu machine health: failed units, boot and login time, logs, disks.
@@ -481,6 +482,7 @@ case "${1:-}" in
     shell) bash "$OH_MY_ZSH_INSTALLER" ;;
     vim) vim_install ;;
     private) private_command ;;
+    includes) shift; python3 "$REPO_ROOT/scripts/includes.py" "$@" ;;
     proxy) shift; bash "$REPO_ROOT/scripts/proxy.sh" "$@" ;;
     creds) shift; bash "$REPO_ROOT/scripts/linux/credentials.sh" "$@" ;;
     machine) shift; bash "$REPO_ROOT/scripts/linux/machine.sh" "$@" ;;

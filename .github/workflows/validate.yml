@@ -126,6 +126,11 @@ jobs:
           test -f "$test_home/.config/zsh/common.zsh"
           test -f "$test_home/.config/zsh/darwin.zsh"
           test -f "$test_home/.config/zsh/linux.zsh"
+          for name in gitconfig tmux.conf ssh_config claude.md; do
+            test -f "$test_home/.config/dotconfig/$name"
+          done
+          HOME="$test_home" "$test_home/.local/bin/dotconfig" includes add all
+          test "$(HOME="$test_home" git config --global --includes --get fetch.prune)" = true
           cmp home/dot_config/mise/config.toml "$test_home/.config/mise/config.toml"
           grep -q 'DOTCONFIG_ROLE="${{ matrix.machine_role }}"' "$test_home/.zshrc"
           zsh -n "$test_home/.zshrc"

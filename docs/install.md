@@ -12,7 +12,7 @@ The installation flow is:
 2. **Install system packages.** APT on Ubuntu or Homebrew on macOS supplies the shared command-line tools. This is where system setup may request sudo.
 3. **Choose your profile and deploy configuration.** Select `personal` or `work`, then `laptop`, `desktop`, or `server`. Chezmoi installs the managed Zsh and Vim files; review any overwrite prompts for existing files.
 4. **Set up languages and editor plugins.** Mise installs pinned Node.js, Go, and Python versions. Oh My Zsh, Vim plugins, and CoC extensions converge to the repository pins. Downloads can take a while.
-5. **Select Zsh and verify.** The installer optionally changes your login shell, which may request your account password. Open a new terminal and run `dotconfig doctor`. Put machine-specific settings in `~/.zshrc.local` or use `dotconfig private` for role-specific settings.
+5. **Select Zsh and verify.** The installer optionally changes your login shell, which may request your account password. Open a new terminal and run `dotconfig doctor`. Put machine-specific settings in `~/.zshrc.local` or use `dotconfig private` for role-specific settings. To use the Git, tmux, SSH and Claude Code defaults, run [`dotconfig includes add all`](commands/includes.md).
 
 Use `bash install.sh --help` to skip system packages, Vim plugins, or the login-shell change. Existing private overrides and previous backups, such as `.zshrc.pre-dotconfig`, remain unmanaged.
 
