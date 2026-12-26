@@ -33,7 +33,7 @@ mkdir -p "$fake_bin"
 printf '%s\n' \
     '#!/usr/bin/env bash' \
     'if [[ "$1 $2" == "pr list" ]]; then cat "$GH_OPEN_PR_FILE"; exit 0; fi' \
-    'if [[ "$1" == api ]]; then printf "%s\\n" "$*" >> "$GH_LOG"; cat "${GH_RULES_FILE:-/dev/null}"; exit 0; fi' \
+    'if [[ "$1" == api ]]; then printf "%s\\n" "$*" >> "$GH_LOG"; [[ -s "${GH_RULES_FILE:-}" ]] || exit 1; cat "$GH_RULES_FILE"; exit 0; fi' \
     'printf "%s\\n" "$*" >> "$GH_LOG"' \
     'while (($#)); do if [[ "$1" == --body-file ]]; then cat "$2" > "$GH_BODY_FILE"; break; fi; shift; done' \
     > "$fake_bin/gh"
@@ -158,10 +158,12 @@ grep -q '^workflow run security-audit.yml --ref automation/test-go$' "$gh_log"
 # Auto-merge stays off unless the workflow opts in, and needs a ruleset that requires status checks.
 grep -q '^api ' "$gh_log" && exit 1
 grep -q '^pr merge ' "$gh_log" && exit 1
-for merge_case in none required; do
+# The fake gh prints the contexts the jq filter would select; an empty rules file makes the API call fail.
+for merge_case in failed partial required; do
     case "$merge_case" in
-        none) printf '%s\n' 0 > "$test_root/rules" ;;
-        required) printf '%s\n' 3 > "$test_root/rules" ;;
+        failed) : > "$test_root/rules" ;;
+        partial) printf '%s\n' 'ubuntu-26.04 / work' 'CoC npm dependency audit' > "$test_root/rules" ;;
+        required) printf '%s\n' 'ubuntu-26.04 / work' 'macos-26 / personal' 'changed areas' > "$test_root/rules" ;;
     esac
     git clone --branch master "$remote" "$test_root/merge-$merge_case" >/dev/null 2>&1
     printf '%s\n' "merge $merge_case" > "$test_root/merge-$merge_case/tracked"
@@ -181,10 +183,12 @@ for merge_case in none required; do
                 "Test body" \
                 tracked
     ) 2> "$test_root/merge-$merge_case.err"
-    grep -q "^api repos/owner/repo/rules/branches/master " "$gh_log"
+    grep -q '^api repos/owner/repo/rules/branches/master ' "$gh_log"
+    grep -q '^This refresh merges automatically once the required validation checks pass' "$test_root/body"
 done
-grep -q '^Auto-merge not enabled: no ruleset requires status checks on master\.$' "$test_root/merge-none.err"
-if grep -q '^pr merge automation/test-merge-none ' "$gh_log"; then exit 1; fi
-grep -q '^pr merge automation/test-merge-required --auto --squash$' "$gh_log"
+grep -q '^::warning::Auto-merge not enabled: could not read the rules of master\.$' "$test_root/merge-failed.err"
+grep -q '^Auto-merge not enabled: no ruleset on master requires macos-26 / personal\.$' "$test_root/merge-partial.err"
+if grep -q '^pr merge automation/test-merge-\(failed\|partial\) ' "$gh_log"; then exit 1; fi
+grep -Eq '^pr merge automation/test-merge-required --auto --squash --match-head-commit [0-9a-f]{40}$' "$gh_log"
 
 echo "Refresh PR cleanup passed"

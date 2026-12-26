@@ -63,7 +63,7 @@ GitHub Actions additionally runs:
 
 The repository has independent maintenance loops for validation and controlled upgrades:
 
-Nightly discovery does not mean nightly installation. Each stream force-updates one stable automation branch and pull request, so a later run supersedes an unmerged proposal instead of creating a queue. If the latest discovery matches the base branch, the workflow closes the now-obsolete automation PR and deletes its branch. Updates remain exact, reviewable pins and are never deployed to machines automatically; each machine still reviews the diff at `dotconfig update` or `dotconfig sync`. Refresh pull requests can merge themselves once validation passes; see [auto-merge of refresh pull requests](#auto-merge-of-refresh-pull-requests).
+Nightly discovery does not mean nightly installation. Each stream force-updates one stable automation branch and pull request, so a later run supersedes an unmerged proposal instead of creating a queue. If the latest discovery matches the base branch, the workflow closes the now-obsolete automation PR and deletes its branch. Updates remain exact pins and are never deployed to machines automatically: each machine applies them only through `dotconfig update` or `dotconfig sync`. Refresh pull requests can merge themselves once validation passes; see [auto-merge of refresh pull requests](#auto-merge-of-refresh-pull-requests).
 
 All refresh workflows use `scripts/open-refresh-pr.sh` for the shared commit, force-push, and PR-upsert behavior. The local validator exercises that helper against an isolated bare Git repository and a fake `gh` client.
 
@@ -91,14 +91,14 @@ Vim Bootstrap and Vim plugin revisions remain on separate nightly refresh workfl
 The nightly refresh workflows (bootstrap tools, runtimes, Oh My Zsh, vim-plug, Vim plugins, CoC extensions, Vim Bootstrap) enable GitHub auto-merge on their pull request when both of these hold:
 
 - the repository variable `DOTCONFIG_AUTO_MERGE_REFRESH` is `true`;
-- an active ruleset on `master` requires status checks. `scripts/open-refresh-pr.sh` reads the branch rules and leaves auto-merge off when none are required, because without them a pull request could merge before validation runs.
+- an active ruleset on `master` requires at least `ubuntu-26.04 / work` and `macos-26 / personal`. `scripts/open-refresh-pr.sh` reads the branch rules and leaves auto-merge off otherwise, or when it cannot read them, because without required checks a pull request could merge before validation runs. Auto-merge is tied to the commit that run pushed.
 
-The quarantine review workflow never enables auto-merge: restoring a previously vulnerable CoC extension stays a human decision. Dependabot pull requests are not affected.
+Auto-merged refreshes are validated by CI but not read by a person: for Vim plugins and Oh My Zsh, the diff a machine sees at `dotconfig update` is only a revision change, not the upstream code. The quarantine review workflow never enables auto-merge: restoring a previously vulnerable CoC extension stays a human decision. Dependabot pull requests are not affected.
 
 To turn it on:
 
 1. Settings, General, Pull Requests: enable **Allow auto-merge**.
-2. Settings, Rules, Rulesets: add a branch ruleset targeting `master` that requires these status checks: `ubuntu-26.04 / work`, `macos-26 / personal`, `CoC npm dependency audit`, `changed areas`, `ubuntu-26.04 / sssd live` and `ubuntu-26.04 / machine live`. Skipped live jobs count as passing. Leave "require branches to be up to date" off, so one merged refresh does not stall the others, and do not require approvals, which a bot pull request cannot get.
+2. Settings, Rules, Rulesets: add a branch ruleset targeting `master` that requires these status checks: `ubuntu-26.04 / work`, `macos-26 / personal`, `CoC npm dependency audit`, `changed areas`, `ubuntu-26.04 / sssd live` and `ubuntu-26.04 / machine live`. Skipped live jobs count as passing. Leave "require branches to be up to date" off, so one merged refresh does not stall the others. Do not require approvals: an approval requirement holds every refresh until someone approves it, and you cannot approve your own pull requests. The ruleset also applies to your own pull requests (a macOS run cancelled for runner capacity must be re-run before merging) and blocks direct pushes to `master`.
 3. Settings, Secrets and variables, Actions, Variables: add `DOTCONFIG_AUTO_MERGE_REFRESH` with the value `true`.
 
 Merges made with the workflow token do not start other workflows, so `master` is validated again by the weekly scheduled run and the next pull request.
