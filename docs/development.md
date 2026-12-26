@@ -8,6 +8,7 @@
 - `scripts/` holds the cross-platform installer, `dotconfig` helpers, maintenance automation and their tests.
 - `scripts/linux/` holds the Ubuntu-only diagnostics behind `dotconfig creds` and `dotconfig machine`. `machine-status.py` keeps the shared helpers and the report flow; each check area is one file in `scripts/linux/machine-checks/`, listed in `CHECK_FILES`.
 - `docs/` holds this guide, the installation guide and one page per command.
+- `AGENTS.md`, `CLAUDE.md` and `.claude/` hold the instructions, subagents and skills for coding agents.
 
 ## Configuration layers
 
@@ -62,7 +63,7 @@ GitHub Actions additionally runs:
 
 The repository has independent maintenance loops for validation and controlled upgrades:
 
-Nightly discovery does not mean nightly installation. Each stream force-updates one stable automation branch and pull request, so a later run supersedes an unmerged proposal instead of creating a queue. If the latest discovery matches the base branch, the workflow closes the now-obsolete automation PR and deletes its branch. Updates remain exact, reviewable pins and are never auto-merged or deployed to machines.
+Nightly discovery does not mean nightly installation. Each stream force-updates one stable automation branch and pull request, so a later run supersedes an unmerged proposal instead of creating a queue. If the latest discovery matches the base branch, the workflow closes the now-obsolete automation PR and deletes its branch. Updates remain exact pins and are never deployed to machines automatically: each machine applies them only through `dotconfig update` or `dotconfig sync`. Refresh pull requests can merge themselves once validation passes; see [auto-merge of refresh pull requests](#auto-merge-of-refresh-pull-requests).
 
 All refresh workflows use `scripts/open-refresh-pr.sh` for the shared commit, force-push, and PR-upsert behavior. The local validator exercises that helper against an isolated bare Git repository and a fake `gh` client.
 
@@ -84,5 +85,26 @@ The nightly advisory audit builds a temporary npm lock from the exact CoC extens
 - the Vim plugin and CoC extension workflows propose exact reviewed editor dependency updates.
 
 Vim Bootstrap and Vim plugin revisions remain on separate nightly refresh workflows: the first updates configuration, while the second updates executable plugin code. None of these workflows upgrade packages or plugins on personal machines; those changes remain explicit through `dotconfig packages` and normal configuration review.
+
+## Auto-merge of refresh pull requests
+
+The nightly refresh workflows (bootstrap tools, runtimes, Oh My Zsh, vim-plug, Vim plugins, CoC extensions, Vim Bootstrap) enable GitHub auto-merge on their pull request when both of these hold:
+
+- the repository variable `DOTCONFIG_AUTO_MERGE_REFRESH` is `true`;
+- an active ruleset on `master` requires at least `ubuntu-26.04 / work` and `macos-26 / personal`. `scripts/open-refresh-pr.sh` reads the branch rules and leaves auto-merge off otherwise, or when it cannot read them, because without required checks a pull request could merge before validation runs. Auto-merge is tied to the commit that run pushed.
+
+Auto-merged refreshes are validated by CI but not read by a person: for Vim plugins and Oh My Zsh, the diff a machine sees at `dotconfig update` is only a revision change, not the upstream code. The quarantine review workflow never enables auto-merge: restoring a previously vulnerable CoC extension stays a human decision. Dependabot pull requests are not affected.
+
+To turn it on:
+
+1. Settings, General, Pull Requests: enable **Allow auto-merge**.
+2. Settings, Rules, Rulesets: add a branch ruleset targeting `master` that requires these status checks: `ubuntu-26.04 / work`, `macos-26 / personal`, `CoC npm dependency audit`, `changed areas`, `ubuntu-26.04 / sssd live` and `ubuntu-26.04 / machine live`. Skipped live jobs count as passing. Leave "require branches to be up to date" off, so one merged refresh does not stall the others. Do not require approvals: an approval requirement holds every refresh until someone approves it, and you cannot approve your own pull requests. The ruleset also applies to your own pull requests (a macOS run cancelled for runner capacity must be re-run before merging) and blocks direct pushes to `master`.
+3. Settings, Secrets and variables, Actions, Variables: add `DOTCONFIG_AUTO_MERGE_REFRESH` with the value `true`.
+
+Merges made with the workflow token do not start other workflows, so `master` is validated again by the weekly scheduled run and the next pull request.
+
+## Agent roles
+
+Coding agents follow [AGENTS.md](../AGENTS.md) (`CLAUDE.md` imports it). It defines an implementer (the main session), an independent `reviewer` subagent that checks every pull request before it leaves draft, a `dependency-keeper` subagent for failed automation pull requests, and a `machine-triage` skill that turns real `machine status` and `creds` reports into fixtures. The subagents are in `.claude/agents/`, each with its own model and effort; the skill is in `.claude/skills/`.
 
 [Back to the README](../README.md)

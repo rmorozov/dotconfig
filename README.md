@@ -72,3 +72,4 @@ The installer deploys the `dotconfig` maintenance command into `~/.local/bin`. R
 - [Installation](docs/install.md): stages, verbose diagnostics, migrating an older installation, installing for an account without sudo.
 - [Development and maintenance](docs/development.md): repository layout, configuration layers, dependency manifests, validation and the nightly refresh workflows.
 - [Proxy client inventory](docs/proxy-clients.md) and [legacy migration guide](docs/legacy-migration.md).
+- [AGENTS.md](AGENTS.md): instructions and roles for coding agents working in this repository.
