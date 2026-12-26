@@ -33,6 +33,7 @@ mkdir -p "$fake_bin"
 printf '%s\n' \
     '#!/usr/bin/env bash' \
     'if [[ "$1 $2" == "pr list" ]]; then cat "$GH_OPEN_PR_FILE"; exit 0; fi' \
+    'if [[ "$1" == api ]]; then printf "%s\\n" "$*" >> "$GH_LOG"; cat "${GH_RULES_FILE:-/dev/null}"; exit 0; fi' \
     'printf "%s\\n" "$*" >> "$GH_LOG"' \
     'while (($#)); do if [[ "$1" == --body-file ]]; then cat "$2" > "$GH_BODY_FILE"; break; fi; shift; done' \
     > "$fake_bin/gh"
@@ -153,5 +154,37 @@ test "$(grep -c '^workflow run security-audit.yml --ref automation/test-' "$gh_l
 grep -q '^workflow run security-audit.yml --ref automation/test-coc$' "$gh_log"
 grep -q '^workflow run security-audit.yml --ref automation/test-node$' "$gh_log"
 grep -q '^workflow run security-audit.yml --ref automation/test-go$' "$gh_log"
+
+# Auto-merge stays off unless the workflow opts in, and needs a ruleset that requires status checks.
+grep -q '^api ' "$gh_log" && exit 1
+grep -q '^pr merge ' "$gh_log" && exit 1
+for merge_case in none required; do
+    case "$merge_case" in
+        none) printf '%s\n' 0 > "$test_root/rules" ;;
+        required) printf '%s\n' 3 > "$test_root/rules" ;;
+    esac
+    git clone --branch master "$remote" "$test_root/merge-$merge_case" >/dev/null 2>&1
+    printf '%s\n' "merge $merge_case" > "$test_root/merge-$merge_case/tracked"
+    (
+        cd "$test_root/merge-$merge_case"
+        PATH="$fake_bin:$PATH" \
+        GH_LOG="$gh_log" \
+        GH_OPEN_PR_FILE="$test_root/open-pr" \
+        GH_BODY_FILE="$test_root/body" \
+        GH_RULES_FILE="$test_root/rules" \
+        GITHUB_REF_NAME=master \
+        GITHUB_REPOSITORY=owner/repo \
+        DOTCONFIG_AUTO_MERGE=true \
+            bash "$REPO_ROOT/scripts/open-refresh-pr.sh" \
+                "automation/test-merge-$merge_case" \
+                "Test merge $merge_case" \
+                "Test body" \
+                tracked
+    ) 2> "$test_root/merge-$merge_case.err"
+    grep -q "^api repos/owner/repo/rules/branches/master " "$gh_log"
+done
+grep -q '^Auto-merge not enabled: no ruleset requires status checks on master\.$' "$test_root/merge-none.err"
+if grep -q '^pr merge automation/test-merge-none ' "$gh_log"; then exit 1; fi
+grep -q '^pr merge automation/test-merge-required --auto --squash$' "$gh_log"
 
 echo "Refresh PR cleanup passed"

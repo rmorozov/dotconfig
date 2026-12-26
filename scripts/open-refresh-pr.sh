@@ -76,3 +76,18 @@ gh workflow run validate.yml --ref "$refresh_branch"
 # The advisory check exists for every PR, so branch protection can require it.
 # GITHUB_TOKEN-authored PR events may await approval; dispatch it on this branch.
 gh workflow run security-audit.yml --ref "$refresh_branch"
+
+# Auto-merge is opt-in per workflow (DOTCONFIG_AUTO_MERGE=true) and is enabled only while a ruleset requires status
+# checks on the base branch: without required checks, `gh pr merge --auto` can merge before validation has run.
+if [[ "${DOTCONFIG_AUTO_MERGE:-}" == true ]]; then
+    repo_slug="${GITHUB_REPOSITORY:-}"
+    [[ -n "$repo_slug" ]] || repo_slug='{owner}/{repo}'
+    required_checks="$(gh api "repos/$repo_slug/rules/branches/$base_branch" \
+        --jq '[.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[]] | length' \
+        2>/dev/null)" || required_checks=""
+    if [[ "$required_checks" =~ ^[1-9][0-9]*$ ]]; then
+        gh pr merge "$refresh_branch" --auto --squash
+    else
+        echo "Auto-merge not enabled: no ruleset requires status checks on $base_branch." >&2
+    fi
+fi

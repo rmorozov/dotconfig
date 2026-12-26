@@ -33,6 +33,8 @@ jobs:
       - name: Open or update refresh pull request
         env:
           GH_TOKEN: ${{ github.token }}
+          # Opt-in: set the repository variable after a ruleset requires the validation checks on master.
+          DOTCONFIG_AUTO_MERGE: ${{ vars.DOTCONFIG_AUTO_MERGE_REFRESH }}
         run: |
           bash scripts/open-refresh-pr.sh \
             "automation/refresh-oh-my-zsh" \
