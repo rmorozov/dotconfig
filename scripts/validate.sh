@@ -53,11 +53,12 @@ bash scripts/test-update-bootstrap-tools.sh
 bash scripts/test-mise-archive-checksum.sh
 bash scripts/test-chezmoi-archive-checksum.sh
 bash scripts/test-open-refresh-pr.sh
+bash scripts/test-report-automation-health.sh
 bash scripts/test-report.sh
 python3 scripts/test-compare-reports.py
+bash scripts/test-release-cooldown.sh
 bash scripts/test-update-oh-my-zsh.sh
 bash scripts/test-zsh-completions.sh
-bash scripts/test-refresh-vim-bootstrap.sh
 bash scripts/test-update-vim-plug.sh
 
 for script in home/dot_config/zsh/*.zsh; do
@@ -80,7 +81,7 @@ test "$(git hash-object home/dot_vim/autoload/plug.vim)" = "$vim_plug_blob"
 grep -Fq "https://raw.githubusercontent.com/junegunn/vim-plug/$vim_plug_revision/plug.vim" home/dot_vimrc
 
 test -s home/dot_vimrc
-grep -q 'vim-bootstrap snapshot' home/dot_vimrc
+grep -q '^" dotconfig vimrc:' home/dot_vimrc
 grep -q 'call plug#begin' home/dot_vimrc
 grep -q 'source ~/.vim/plugin-lock.vim' home/dot_vimrc
 grep -q 'call plug#end' home/dot_vimrc
@@ -155,6 +156,22 @@ awk '
         exit invalid
     }
 ' versions/bootstrap-tools
+
+# Every scheduled workflow must be watched by the automation health workflow, or its failures go unseen.
+while IFS= read -r workflow_file; do
+    [[ "$workflow_file" == .github/workflows/automation-health.yml ]] && continue
+    workflow_name="$(sed -n 's/^name:[[:space:]]*//p' "$workflow_file" | head -n 1)"
+    grep -Fxq -- "      - $workflow_name" .github/workflows/automation-health.yml || {
+        echo "Scheduled workflow is not watched by automation-health.yml: $workflow_name" >&2
+        exit 1
+    }
+done < <(grep -l '^[[:space:]]*schedule:' .github/workflows/*.yml)
+while IFS= read -r watched_name; do
+    grep -Fxq -- "name: $watched_name" < <(grep -h '^name:' .github/workflows/*.yml) || {
+        echo "automation-health.yml watches a workflow that does not exist: $watched_name" >&2
+        exit 1
+    }
+done < <(sed -n '/^    workflows:$/,/^    types:/s/^      - //p' .github/workflows/automation-health.yml)
 
 if grep -RE 'curl[^|]*\|[[:space:]]*(sh|bash)' install.sh scripts .github/workflows; then
     echo "Refusing streamed remote script execution." >&2

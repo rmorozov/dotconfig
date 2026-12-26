@@ -22,7 +22,7 @@
 
 ## Maintaining dependency lists
 
-Files under `versions/` are authoritative; generated Vim files say so in their first line and should not be edited directly. CI regenerates them and fails when a manifest change was not propagated. It also compares every Git-backed `Plug` declaration in the snapshot and local bundles with `versions/vim-plugins`; a Vim Bootstrap refresh that adds or removes a plugin needs a matching manifest update before merge.
+Files under `versions/` are authoritative; generated Vim files say so in their first line and should not be edited directly. CI regenerates them and fails when a manifest change was not propagated. It also compares every Git-backed `Plug` declaration in `home/dot_vimrc` and the local bundles with `versions/vim-plugins`; adding or removing a plugin there needs a matching manifest update (use `scripts/add-vim-plugin.sh`).
 
 Use the helpers for additions:
 
@@ -52,7 +52,7 @@ GitHub Actions additionally runs:
 
 - ShellCheck and Bash/Zsh syntax checks;
 - package-manifest script validation;
-- structural checks for the Vim Bootstrap snapshot;
+- structural checks for the Vim configuration;
 - installation and executable version checks for every committed mise runtime pin in an isolated home on both platforms;
 - a real chezmoi apply into an isolated temporary home;
 - ShellCheck of the rendered `dotconfig` command;
@@ -76,19 +76,21 @@ The CoC refresh, advisory audit, and quarantine review workflows use the exact N
 The nightly advisory audit builds a temporary npm lock from the exact CoC extension versions with lifecycle scripts disabled, then runs `npm audit` at high severity. This detects published npm advisories, including affected transitive dependencies. It cannot prove that a new release is trustworthy, and it does not cover Vim Git commits or vulnerabilities managed by macOS/Ubuntu package repositories.
 
 - every pull request validates Ubuntu 26.04 and Apple Silicon macOS 26;
+- a failed scheduled run of any workflow opens one `automation-health` issue for that workflow, which gets a comment on each further failure and closes on the next successful scheduled run; cancelled runs are ignored, and the validator fails if a scheduled workflow is missing from `.github/workflows/automation-health.yml`;
 - the same target-platform validation runs every Monday even when the repository has not changed, exposing operating-system or upstream installer breakage;
 - GitHub Actions are executed from immutable full commit SHAs; validator rejects mutable tag references;
 - Dependabot checks those pinned Actions daily and groups proposed SHA updates into a reviewable pull request;
+- refreshes of chezmoi, mise, the Homebrew installer, Oh My Zsh, vim-plug, Vim plugins and CoC extensions observe a release cooldown (`scripts/release-cooldown.sh`): they adopt only stable releases that have been published for at least 7 days, so a compromised or broken upstream release is usually withdrawn before it is proposed. GitHub releases and npm versions use the server-side publish time; npm versions must still be listed (unpublished ones are skipped) and not above the `latest` tag. Git-pinned components use first-parent commits whose own date and every earlier first-parent date are 7 days old; commit dates are set by the committer, so this delays ordinary changes but does not stop a deliberately backdated push. Pins never move backwards. Set `DOTCONFIG_RELEASE_COOLDOWN_DAYS` (0 disables it) when running a refresh script to take an urgent fix sooner. Runtimes are exempt: Node.js, Go and Python security releases are adopted at the next nightly refresh;
 - the bootstrap refresh workflow proposes exact chezmoi/mise releases, their archive SHA-256 pins, and the immutable Homebrew installer revision each night;
 - the runtime refresh workflow proposes new exact Node.js LTS, Go, and Python 3.14 pins each night;
 - the Oh My Zsh refresh workflow proposes a new exact upstream revision each night;
 - the Vim plugin and CoC extension workflows propose exact reviewed editor dependency updates.
 
-Vim Bootstrap and Vim plugin revisions remain on separate nightly refresh workflows: the first updates configuration, while the second updates executable plugin code. None of these workflows upgrade packages or plugins on personal machines; those changes remain explicit through `dotconfig packages` and normal configuration review.
+None of these workflows upgrade packages or plugins on personal machines; those changes remain explicit through `dotconfig packages` and normal configuration review.
 
 ## Auto-merge of refresh pull requests
 
-The nightly refresh workflows (bootstrap tools, runtimes, Oh My Zsh, vim-plug, Vim plugins, CoC extensions, Vim Bootstrap) enable GitHub auto-merge on their pull request when both of these hold:
+The nightly refresh workflows (bootstrap tools, runtimes, Oh My Zsh, vim-plug, Vim plugins, CoC extensions) enable GitHub auto-merge on their pull request when both of these hold:
 
 - the repository variable `DOTCONFIG_AUTO_MERGE_REFRESH` is `true`;
 - an active ruleset on `master` requires at least `ubuntu-26.04 / work` and `macos-26 / personal`. `scripts/open-refresh-pr.sh` reads the branch rules and leaves auto-merge off otherwise, or when it cannot read them, because without required checks a pull request could merge before validation runs. Auto-merge is tied to the commit that run pushed.

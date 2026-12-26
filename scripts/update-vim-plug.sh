@@ -6,8 +6,11 @@ manifest="${VIM_PLUG_MANIFEST:-$REPO_ROOT/versions/vim-plug}"
 target="${VIM_PLUG_TARGET:-$REPO_ROOT/home/dot_vim/autoload/plug.vim}"
 snapshot="${VIM_PLUG_SNAPSHOT:-$REPO_ROOT/home/dot_vimrc}"
 remote="${VIM_PLUG_REPOSITORY:-https://github.com/junegunn/vim-plug.git}"
-revision="$(git ls-remote "$remote" HEAD | awk 'NR == 1 { print $1 }')"
-[[ "$revision" =~ ^[0-9a-f]{40}$ ]] || { echo 'Could not resolve vim-plug HEAD' >&2; exit 1; }
+# shellcheck source=scripts/release-cooldown.sh
+source "$REPO_ROOT/scripts/release-cooldown.sh"
+read -r current_revision current_blob < "$manifest"
+revision="$(cooled_git_revision "$remote" HEAD "$current_revision")" || revision=""
+[[ "$revision" =~ ^[0-9a-f]{40}$ ]] || { echo 'Could not resolve a vim-plug revision past the release cooldown' >&2; exit 1; }
 
 staged="$(mktemp -d)"
 trap 'rm -rf "$staged"' EXIT
@@ -18,7 +21,6 @@ test -s "$staged/plug.vim"
 grep -q '^function! plug#begin' "$staged/plug.vim"
 grep -q '^function! plug#end' "$staged/plug.vim"
 blob="$(git hash-object "$staged/plug.vim")"
-read -r current_revision current_blob < "$manifest"
 
 # Keep the reviewed revision when HEAD moves without changing plug.vim.
 # A mismatched manifest or fallback URL is still repaired on the next run.

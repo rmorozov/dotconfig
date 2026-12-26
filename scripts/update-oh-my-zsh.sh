@@ -5,10 +5,13 @@ set -Eeuo pipefail
 REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 REVISION_FILE="${OH_MY_ZSH_REVISION_FILE:-$REPO_ROOT/versions/oh-my-zsh}"
 REMOTE="${OH_MY_ZSH_REPOSITORY:-https://github.com/ohmyzsh/ohmyzsh.git}"
-revision="$(git ls-remote "$REMOTE" HEAD | awk 'NR == 1 { print $1 }')"
+# shellcheck source=scripts/release-cooldown.sh
+source "$REPO_ROOT/scripts/release-cooldown.sh"
+current="$(cat "$REVISION_FILE" 2>/dev/null || true)"
+revision="$(cooled_git_revision "$REMOTE" HEAD "$current")" || revision=""
 
 [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || {
-    echo "Could not resolve Oh My Zsh HEAD" >&2
+    echo "Could not resolve an Oh My Zsh revision past the release cooldown" >&2
     exit 1
 }
 

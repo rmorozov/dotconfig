@@ -85,10 +85,10 @@ jobs:
           set -e
           test "$status" -le 1
 
-      - name: Validate Vim Bootstrap snapshot
+      - name: Validate Vim configuration
         run: |
           test -s home/dot_vimrc
-          grep -q 'vim-bootstrap snapshot' home/dot_vimrc
+          grep -q '^" dotconfig vimrc:' home/dot_vimrc
           grep -q "call plug#begin" home/dot_vimrc
           grep -q 'source ~/.vim/plugin-lock.vim' home/dot_vimrc
           grep -q "call plug#end" home/dot_vimrc
