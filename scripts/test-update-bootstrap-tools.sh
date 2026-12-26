@@ -2,18 +2,20 @@
 # The fake gh, git, and curl scripts need literal shell variables.
 # shellcheck disable=SC2016
 set -Eeuo pipefail
+# The cooldown itself is covered by test-release-cooldown.sh; here every release is old enough.
+export DOTCONFIG_RELEASE_COOLDOWN_DAYS=0
 
 REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 test_root="$(mktemp -d)"
 trap 'rm -rf "$test_root"' EXIT
 mkdir -p "$test_root/repo/scripts" "$test_root/repo/versions" "$test_root/bin" "$test_root/fixtures"
-cp "$REPO_ROOT/scripts/update-bootstrap-tools.sh" "$test_root/repo/scripts/"
+cp "$REPO_ROOT/scripts/update-bootstrap-tools.sh" "$REPO_ROOT/scripts/release-cooldown.sh" "$test_root/repo/scripts/"
 printf 'previous manifest\n' > "$test_root/repo/versions/bootstrap-tools"
 
 printf '%s\n' '#!/usr/bin/env bash' \
     'case "$2" in' \
-    '  repos/twpayne/chezmoi/releases/latest) printf "2.73.0\n" ;;' \
-    '  repos/jdx/mise/releases/latest) printf "2026.9.13\n" ;;' \
+    '  repos/twpayne/chezmoi/releases?per_page=50) printf "2026-09-01T00:00:00Z 2.73.0\n2026-08-01T00:00:00Z 2.72.1\n" ;;' \
+    '  repos/jdx/mise/releases?per_page=50) printf "2026-09-02T00:00:00Z 2026.9.13\n" ;;' \
     '  *) exit 1 ;;' \
     'esac' > "$test_root/bin/gh"
 printf '%s\n' '#!/usr/bin/env bash' \
