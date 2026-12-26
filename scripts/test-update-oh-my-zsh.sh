@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
+# The cooldown itself is covered by test-release-cooldown.sh; here every release is old enough.
+export DOTCONFIG_RELEASE_COOLDOWN_DAYS=0
 
 REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 test_root="$(mktemp -d)"
