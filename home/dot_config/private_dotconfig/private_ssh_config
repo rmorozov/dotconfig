@@ -1,0 +1,9 @@
+# SSH client defaults managed by dotconfig. ssh keeps the first value it finds, so your own ~/.ssh/config includes
+# this file at its end (dotconfig includes) and anything you set there wins. Hosts, users and keys belong there.
+# This file must stay private to you: ssh refuses to run when other users can write to it.
+
+# Notice a dead connection, such as a dropped VPN, after about two minutes instead of hanging.
+ServerAliveInterval 30
+ServerAliveCountMax 4
+# Unlock a key once and keep it in the running agent for a working day.
+AddKeysToAgent 8h

@@ -178,4 +178,5 @@ if git -C "$REPO_ROOT" rev-parse --verify HEAD >/dev/null 2>&1; then
 fi
 
 install_success 'dotconfig installation completed successfully'
+echo "Git, tmux, SSH and Claude Code defaults are connected only when you ask: dotconfig includes"
 echo "Review future changes with: chezmoi --source \"$REPO_ROOT\" diff"

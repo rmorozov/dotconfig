@@ -45,6 +45,7 @@ bash scripts/linux/test-machine-status.sh
 bash scripts/test-runtime-versions.sh
 bash scripts/test-node-version.sh
 bash scripts/test-dotconfig-review.sh
+bash scripts/test-includes.sh
 python3 scripts/test-multi-user-sync.py
 bash scripts/test-apt-recovery.sh
 bash scripts/test-package-freshness.sh

@@ -62,6 +62,7 @@ The installer deploys the `dotconfig` maintenance command into `~/.local/bin`. R
 | `shell` | Install the pinned Oh My Zsh revision and check completion security | [shell](docs/commands/shell.md) |
 | `vim` | Install the pinned Vim plugins and CoC extensions | [vim](docs/commands/vim.md) |
 | `private` | Create or edit the active role's private shell file | [machine profiles](#machine-profiles) |
+| `includes` | Connect the managed Git, tmux, SSH and Claude Code defaults to your own files | [includes](docs/commands/includes.md) |
 | `proxy` | Enable, disable or inspect the machine-local network proxy | [proxy](docs/commands/proxy.md) |
 | `creds` | Ubuntu: inspect or clear SSSD and Kerberos login caches, check their logs | [creds](docs/commands/creds.md) |
 | `machine` | Ubuntu: report machine health (units, boot and login, logs, disks, desktop, domain) | [machine](docs/commands/machine.md) |

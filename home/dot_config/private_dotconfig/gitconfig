@@ -1,0 +1,29 @@
+# Git defaults managed by dotconfig. Your own configuration includes this file at its top (dotconfig includes), so
+# anything you set there wins. Keep your name, email and work settings in your own file, not here.
+
+[init]
+	defaultBranch = main
+[push]
+	# The first push of a branch creates its upstream; no --set-upstream needed.
+	autoSetupRemote = true
+[fetch]
+	# Forget remote branches that were deleted on the server.
+	prune = true
+[rebase]
+	autoStash = true
+	autoSquash = true
+[merge]
+	# Conflicts also show the common ancestor.
+	conflictStyle = zdiff3
+[rerere]
+	# Remember conflict resolutions and replay them.
+	enabled = true
+[diff]
+	algorithm = histogram
+[commit]
+	# Show the diff below the commit message while editing it.
+	verbose = true
+[branch]
+	sort = -committerdate
+[tag]
+	sort = version:refname

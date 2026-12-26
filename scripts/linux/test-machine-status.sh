@@ -1114,6 +1114,7 @@ for relative in module.managed_targets():
 (home / ".local/bin/old-tool").symlink_to(home / ".local/bin/removed-tool")
 (home / ".zshrc.local").write_text("export SECRET=1\n")
 os.chmod(home / ".zshrc.local", 0o644)
+(home / ".oh-my-zsh").mkdir()
 state = home / ".config/dotconfig"
 state.mkdir(parents=True, exist_ok=True)
 (state / "proxy.mode").write_text("on\n")
@@ -1157,6 +1158,9 @@ check '^Installation (carol):'
 check '^info: dotconfig checkout: /home/carol-home/code/dotconfig (from ~/.config/chezmoi/chezmoi.toml)$'
 check '^warning: ~/.local/bin/old-tool is a broken symlink'
 check '^warning: ~/.zshrc.local is readable or writable by other users'
+# The audit must run; whether it passes depends on the system's own Zsh directories.
+check '^\(ok: Zsh completion directories pass compaudit\|warning: Zsh completion audit failed for \)'
+refute 'check failed: Zsh completion audit'
 refute 'is owned by'
 refute 'in the dotconfig repository belongs\? to another account'
 check '^info: dotconfig proxy is on (http://127.0.0.1:[0-9]*)$'
