@@ -25,8 +25,8 @@ report() {
 # First failure: create the label if needed and open the issue.
 : > "$test_root/open"
 report failure 1
+test "$(head -n 1 "$gh_log" | cut -d ' ' -f 1-4)" = 'label create automation-health --force'
 grep -q '^issue list --state open --label automation-health ' "$gh_log"
-grep -q '^label create automation-health --force ' "$gh_log"
 grep -q '^issue create --label automation-health --title Automation health: Refresh Vim plugins is failing --body .*run/1' "$gh_log"
 
 # Further failure: comment on the open issue instead of opening another.
