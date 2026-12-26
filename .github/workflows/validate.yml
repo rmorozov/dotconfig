@@ -169,10 +169,53 @@ jobs:
           grep -q 'DOTCONFIG_ROLE="personal"' "$init_home/.zshrc"
           grep -q 'DOTCONFIG_HOST_TYPE="laptop"' "$init_home/.zshrc"
 
+  changes:
+    # The live Linux diagnostics jobs below need a fresh runner and several minutes each, and most changes (nightly
+    # pin refreshes in particular) cannot affect them. They run for changes under scripts/linux/ or to this
+    # workflow, and always on master, on the weekly schedule, and when the base cannot be determined. A skipped job
+    # counts as passing for required checks.
+    name: changed areas
+    runs-on: ubuntu-26.04
+    outputs:
+      linux: ${{ steps.areas.outputs.linux }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v5.0.0
+        with:
+          fetch-depth: 0
+
+      - name: Find changed areas
+        id: areas
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          linux=true
+          base=""
+          if [[ "$EVENT" == pull_request ]]; then
+            base="$PR_BASE"
+          elif [[ "$EVENT" != schedule && "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]]; then
+            base="$(git merge-base "origin/$DEFAULT_BRANCH" HEAD 2>/dev/null || true)"
+          fi
+          if [[ -n "$base" ]] && git cat-file -e "$base^{commit}" 2>/dev/null; then
+            changed="$(mktemp)"
+            git diff --name-only "$base" HEAD > "$changed"
+            if ! grep -Eq '^(scripts/linux/|\.github/workflows/validate\.yml$)' "$changed"; then
+              linux=false
+            fi
+            echo "Changed since $base:"
+            cat "$changed"
+          fi
+          echo "linux=$linux" | tee -a "$GITHUB_OUTPUT"
+
   sssd-live:
     # The packaged SSSD on a real Ubuntu 26.04 runner: no false permission or capability warnings. Domain logins
     # are not exercised here; they need a real domain.
     name: ubuntu-26.04 / sssd live
+    needs: changes
+    if: needs.changes.outputs.linux == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
 
@@ -190,6 +233,8 @@ jobs:
     # dotconfig machine status on a real Ubuntu 26.04 runner after seeding a failed unit, a bad unit file, journal
     # and kernel errors, and a PAM login session. No desktop runs here, so the graphical login timeline is fixture-only.
     name: ubuntu-26.04 / machine live
+    needs: changes
+    if: needs.changes.outputs.linux == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 10
 
