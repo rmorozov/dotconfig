@@ -482,8 +482,8 @@ case "${1:-}" in
     vim) vim_install ;;
     private) private_command ;;
     proxy) shift; bash "$REPO_ROOT/scripts/proxy.sh" "$@" ;;
-    creds) shift; bash "$REPO_ROOT/scripts/credentials.sh" "$@" ;;
-    machine) shift; bash "$REPO_ROOT/scripts/machine.sh" "$@" ;;
+    creds) shift; bash "$REPO_ROOT/scripts/linux/credentials.sh" "$@" ;;
+    machine) shift; bash "$REPO_ROOT/scripts/linux/machine.sh" "$@" ;;
     path) printf '%s\n' "$REPO_ROOT" ;;
     -h|--help|"") usage ;;
     *) echo "Unknown command: $1" >&2; usage >&2; exit 2 ;;

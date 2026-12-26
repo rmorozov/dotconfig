@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-inspector="$repo_root/scripts/credentials-inspect.py"
-log_checker="$repo_root/scripts/credentials-logs.py"
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
+inspector="$repo_root/scripts/linux/credentials-inspect.py"
+log_checker="$repo_root/scripts/linux/credentials-logs.py"
 
 usage() {
     cat <<'EOF'
